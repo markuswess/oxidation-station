@@ -98,6 +98,7 @@ p { line-height: 1.6; }
 .scene .tca-loop { fill: #f7f4fb; stroke: #8f74b8; stroke-width: 2; stroke-dasharray: 4 3; }
 .scene .tca-label { fill: #62527c; text-anchor: middle; font-size: 8.5px; font-weight: 650; }
 .scene .merge-arrow { fill: none; stroke: #8f74b8; stroke-width: 1.8; }
+.scene .yield-label { fill: #2e7d4f; text-anchor: middle; font-size: 9px; font-weight: 600; }
 .scene .box-title { fill: var(--ink); text-anchor: middle; font-size: 15px; font-weight: 650; }
 .scene .box-sub { fill: var(--muted); text-anchor: middle; font-size: 11.5px; }
 .scene .flow { fill: none; stroke: #b9893f; stroke-width: 2; stroke-dasharray: 5 7; stroke-linecap: round; }
@@ -131,6 +132,16 @@ svg { display: block; width: 100%; min-width: 850px; height: auto; }
 .note { padding: 18px 20px; }
 .note h2 { font-size: 1.05rem; }
 .note p { margin: 0; color: var(--muted); }
+
+.limits { margin-bottom: 20px; }
+.limits-intro { margin: 4px 0 16px; color: var(--muted); }
+.limit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.limit-card { padding: 18px 20px; border: 1px solid #d5dde1; border-radius: 14px; background: white; }
+.limit-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.limit-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: .92rem; }
+.limit-card dt { color: var(--muted); font-weight: 600; }
+.limit-card dd { margin: 0; }
+.limit-note { margin: 10px 2px 0; color: var(--muted); font-size: .85rem; }
 .caution { margin-top: 20px; padding: 14px 18px; border-left: 4px solid #bc812c; background: #fff8eb; color: #55452d; }
 .caution p { margin: 0; }
 footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }

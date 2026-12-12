@@ -97,6 +97,11 @@
                 <path class="merge-arrow" d="M 453 234 L 460 249" marker-end="url(#merge-arrow)"></path>
               </g>
 
+              <g data-min-step="7">
+                <text class="yield-label" x="115" y="240">≈30 ATP per glucose</text>
+                <text class="yield-label" x="115" y="338">≈106 ATP per fatty acid</text>
+              </g>
+
               <path class="atp-path" id="atp-path" d="M 600 255 C 650 255 690 248 735 255"></path>
               <g id="atp-dots"></g>
               <text class="scene-label" x="667" y="232">ATP</text>
@@ -160,6 +165,40 @@
           <a class="story-link" href="#full-map">Full pathway map</a>
           <button type="button" id="story-pause">Pause</button>
         </div>
+      </section>
+
+      <section class="limits" aria-labelledby="limits-heading">
+        <h2 id="limits-heading">What limits each route</h2>
+        <p class="limits-intro">Speed and yield pull in opposite directions.</p>
+        <div class="limit-grid">
+          <article class="limit-card">
+            <h3>Carbohydrate</h3>
+            <dl>
+              <dt>Speed</dt>
+              <dd>Fast. Glycolysis needs no oxygen and responds within seconds.</dd>
+              <dt>Yield</dt>
+              <dd>About 30 ATP per glucose, fully oxidised. Glycolysis alone yields 2 ATP net; most comes after pyruvate enters the mitochondrion.</dd>
+              <dt>Oxygen</dt>
+              <dd>Less per ATP.</dd>
+              <dt>Limits</dt>
+              <dd>Glucose supply and glycolytic capacity. Lactate forms when pyruvate production outruns mitochondrial use.</dd>
+            </dl>
+          </article>
+          <article class="limit-card">
+            <h3>Fat</h3>
+            <dl>
+              <dt>Speed</dt>
+              <dd>Slow. Fat must be mobilised, transported into the mitochondrion, and processed by beta oxidation.</dd>
+              <dt>Yield</dt>
+              <dd>About 106 ATP per 16-carbon fatty acid. Each two-carbon round contributes roughly 14 ATP, including the TCA cycle.</dd>
+              <dt>Oxygen</dt>
+              <dd>More per ATP.</dd>
+              <dt>Limits</dt>
+              <dd>Transport into the mitochondrion, beta-oxidation capacity, and oxygen supply.</dd>
+            </dl>
+          </article>
+        </div>
+        <p class="limit-note">Yields are approximate textbook values for complete oxidation and vary with the fatty acid, shuttle, and conditions.</p>
       </section>
 
       <section class="diagram-panel" id="full-map" aria-labelledby="pathway-heading">
@@ -288,7 +327,7 @@
       </section>
 
       <aside class="caution" aria-label="Model limitation">
-        <p><strong>Scope:</strong> This is a pathway illustration, not a quantitative model. It omits reaction details, regulation, transport constraints, and relative pathway rates; arrow sizes and animation speed do not represent flux.</p>
+        <p><strong>Scope:</strong> This is a pathway illustration, not a quantitative model. It omits reaction details, regulation, and individual variation. Arrow sizes and animation speed are illustrative cues, not measured flux; ATP yields are approximate textbook values.</p>
       </aside>
 
       <footer>Oxidation Station · First browser-based pathway prototype</footer>

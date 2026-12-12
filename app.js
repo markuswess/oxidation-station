@@ -52,6 +52,12 @@
       note: "Illustrative, not a measurement: fat's share falls as pace rises, but absolute fat oxidation peaks at moderate intensity. Training and diet shift the curve.",
       desc: 'The story ends with both fuels feeding the same mitochondrial machinery. A pace slider below changes the carbohydrate and fat shares, which are illustrative rather than measured.',
     },
+    {
+      title: 'Speed and yield',
+      caption: 'Carbohydrate can supply ATP quickly; fat is slower to mobilise and oxidise. But one fatty acid yields far more ATP than one glucose. The carbohydrate route is drawn moving faster here.',
+      note: 'Approximate yields for complete oxidation: about 30 ATP per glucose and 106 per 16-carbon fatty acid. Speeds and yields are illustrative.',
+      desc: 'The carbohydrate route is drawn moving faster than the fat route. Approximate ATP yields are shown per molecule. ATP travels to a running stick figure.',
+    },
   ];
 
   const scene = document.getElementById('scene');
@@ -190,9 +196,9 @@
       dot.style.opacity = Math.min(fadeIn, fadeOut).toFixed(2);
     });
 
-    for (const flow of Object.values(flows)) {
-      flow.style.strokeDashoffset = (-(phase * 48)).toFixed(1);
-    }
+    // Illustrative relative rates: carbohydrate flows faster than fat.
+    flows.carb.style.strokeDashoffset = (-(phase * 96)).toFixed(1);
+    flows.fat.style.strokeDashoffset = (-(phase * 32)).toFixed(1);
 
     carriers.forEach((dot, index) => {
       const position = (phase * 2 + index / carriers.length) % 1;

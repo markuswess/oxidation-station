@@ -45,10 +45,11 @@ These connections should not create duplicate databases or imply that personal d
 
 ## Status
 
-Early prototype: a dependency-free browser page shows a seven-step animated
+Early prototype: a dependency-free browser page shows an eight-step animated
 energy-flow story and a static reference map of carbohydrate and fat oxidation.
-A pace slider previews an illustrative carbohydrate/fat mix. No quantitative
-simulation exists yet.
+A pace slider previews an illustrative carbohydrate/fat mix, and a comparison
+section covers speed, ATP yield, oxygen cost, and the limits of each route. No
+quantitative simulation exists yet.
 
 ## Development
 

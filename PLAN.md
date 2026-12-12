@@ -1,7 +1,6 @@
 # Oxidation Station — v1 implementation plan
 
-Status: agreed 2026-12-12. All planned increments (1, 1b, 2, 3, 4) are
-implemented.
+Status: agreed 2026-12-12. All increments (1, 1b, 2, 3, 4, 5) are implemented.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the
@@ -53,6 +52,7 @@ map.
 | 4 | Fat | Fatty acids escorted in and chopped into two-carbon pieces | Fat is energy-dense but oxygen-hungry and slower to ramp |
 | 5 | Shared furnace | Carb and fat arrows merge on the same cycle → carriers → chain → ATP | Both fuels pour into the same machinery |
 | 6 | The mix | Refined carb/fat proportion, expanding the pace control, explicitly labelled a toy model | Which fuel dominates depends on intensity, training, and availability; it is modelled, not measured |
+| 7 | Speed and yield | Faster carb flow, approximate ATP yields per molecule, comparison cards | Carbs are fast but yield less per molecule; fat is slower but yields more per molecule |
 
 Steps 0–5 are pathway illustration. Only step 6 is a model, and it must say so
 on screen.
@@ -138,10 +138,22 @@ Done when: both fuel routes read clearly in the accumulated picture.
 Done when: both routes visibly converge on the same machinery, the final step
 frames the mix as a model, and the reference map is one click away.
 
+### Increment 5 — speed, yield, and limits (implemented)
+
+- Draw the carbohydrate route moving faster than the fat route.
+- Show approximate ATP yields per molecule in a final story step.
+- Add a comparison section covering speed, yield, oxygen cost, and the main
+  limiting factors for each route.
+
+Done when: the rate/yield trade-off is visible, and every number is labelled as
+approximate and illustrative.
+
 ## Scientific guardrails
 
-- Motion rate stays constant; never imply animation speed equals metabolic flux.
-- No ATP-count numbers until the explicitly labelled model layer.
+- Animation speed is a labelled qualitative cue for relative pathway rate, not a
+  measured flux. The carbohydrate route is drawn faster than the fat route.
+- ATP yields are approximate textbook values and appear only in the labelled
+  comparison and final step (about 30 per glucose, 106 per 16-carbon fatty acid).
 - Terms are introduced with plain glosses, e.g. "electron transport chain — a
   conveyor belt that passes electrons to oxygen".
 - The permanent scope note stays visible.
