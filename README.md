@@ -45,11 +45,12 @@ These connections should not create duplicate databases or imply that personal d
 
 ## Status
 
-Early prototype: a dependency-free browser page shows an eight-step animated
+Early prototype: a dependency-free browser page shows a nine-step animated
 energy-flow story and a static reference map of carbohydrate and fat oxidation.
-Pace and oxygen-supply sliders preview an illustrative carbohydrate/fat mix and
-oxygen-limited share, and a comparison section covers speed, ATP yield, oxygen
-cost, and the limits of each route. No quantitative simulation exists yet.
+Pace and oxygen-supply sliders preview an illustrative carbohydrate/fat mix,
+oxygen-limited share, and a toy duration estimate. A comparison section covers
+speed, ATP yield, oxygen cost, and the limits of each route. The page is an
+educational toy, not a validated physiological model.
 
 ## Development
 

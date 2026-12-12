@@ -1,6 +1,7 @@
 # Oxidation Station — v1 implementation plan
 
-Status: agreed 2026-12-12. All increments (1, 1b, 2, 3, 4, 5, 6) are implemented.
+Status: agreed 2026-12-12. All increments (1, 1b, 2, 3, 4, 5, 6, 7) are
+implemented.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the
@@ -40,6 +41,10 @@ than contradicting it.
    to 100% of demand: when supply falls short, the deficit is assumed to be met by
    carbohydrate/glycolytic ATP. This shifts the mix and fills an "oxygen-limited"
    bar. It is a toy, not a measured anaerobic contribution.
+8. **A duration estimate was added.** A finite anaerobic reserve and glycogen
+   store produce a "Sustainable for …" estimate and its limiting factor.
+   Constants are illustrative, not fitted; the estimate ignores heat, hydration,
+   and fatigue perception.
 
 ## Story arc
 
@@ -57,6 +62,7 @@ map.
 | 5 | Shared furnace | Carb and fat arrows merge on the same cycle → carriers → chain → ATP | Both fuels pour into the same machinery |
 | 6 | The mix | Refined carb/fat proportion, expanding the pace control, explicitly labelled a toy model | Which fuel dominates depends on intensity, training, and availability; it is modelled, not measured |
 | 7 | Speed and yield | Faster carb flow, approximate ATP yields per molecule, comparison cards | Carbs are fast but yield less per molecule; fat is slower but yields more per molecule |
+| 8 | How long? | Duration estimate and its limiting factor | Pace and oxygen set how long the current effort can be held; the anaerobic reserve or glycogen binds first |
 
 Steps 0–5 are pathway illustration. Only step 6 is a model, and it must say so
 on screen.
@@ -162,6 +168,16 @@ approximate and illustrative.
 Done when: changing oxygen visibly shifts the mix and the limitation bar, and
 the model is labelled as illustrative.
 
+### Increment 7 — duration estimate (implemented)
+
+- Estimate time to exhaustion from pace, oxygen, and carbohydrate share using a
+  finite anaerobic reserve and glycogen store.
+- Show the estimate, its limiting factor, and a proportional bar.
+- Add a final story step explaining the readout.
+
+Done when: low oxygen and high pace visibly shorten the estimate, the limiting
+factor is named, and the toy assumptions are visible.
+
 ## Scientific guardrails
 
 - Animation speed is a labelled qualitative cue for relative pathway rate, not a
@@ -170,6 +186,9 @@ the model is labelled as illustrative.
   comparison and final step (about 30 per glucose, 106 per 16-carbon fatty acid).
 - The oxygen slider is relative to demand, and the "oxygen-limited" bar is a toy
   for the carbohydrate/glycolytic share; it is not a measured anaerobic rate.
+- The duration estimate is a toy: fixed reserves, a baseline anaerobic
+  contribution above 80% pace, and no heat, hydration, or fatigue perception.
+  Constants are chosen for plausible durations, not fitted to data.
 - Terms are introduced with plain glosses, e.g. "electron transport chain — a
   conveyor belt that passes electrons to oxygen".
 - The permanent scope note stays visible.

@@ -165,8 +165,17 @@
             <div class="anaerobic-bar" aria-hidden="true"><span class="anaerobic-fill" id="anaerobic-fill"></span></div>
             <p class="mix-summary" id="anaerobic-summary">Oxygen-limited 0%</p>
           </div>
+          <div class="sustain">
+            <div class="sustain-head">
+              <span class="sustain-label">Sustainable for</span>
+              <strong class="sustain-value" id="sustain-value">~2.5 h</strong>
+              <span class="sustain-limit" id="sustain-limit">limited by glycogen</span>
+            </div>
+            <div class="sustain-bar" aria-hidden="true"><span class="sustain-fill" id="sustain-fill"></span></div>
+          </div>
         </div>
         <p class="story-note" id="mix-note">Toy model: pace sets stride speed and the carb–fat split. Lower oxygen shifts ATP production toward carbohydrate; that oxygen-limited part is included in the carbohydrate share. Illustrative, not a measurement.</p>
+        <p class="story-note" id="duration-note">Duration is a toy estimate from a fixed anaerobic reserve and glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>
         <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
         <div class="story-controls">
           <button type="button" id="story-prev">Previous</button>
@@ -191,6 +200,8 @@
               <dd>Less per ATP.</dd>
               <dt>Limits</dt>
               <dd>Glucose supply and glycolytic capacity. Lactate forms when pyruvate production outruns mitochondrial use.</dd>
+              <dt>Duration</dt>
+              <dd>Glycogen is finite; high carbohydrate use empties it faster.</dd>
             </dl>
           </article>
           <article class="limit-card">
@@ -204,6 +215,8 @@
               <dd>More per ATP.</dd>
               <dt>Limits</dt>
               <dd>Transport into the mitochondrion, beta-oxidation capacity, and oxygen supply.</dd>
+              <dt>Duration</dt>
+              <dd>Fat stores are large, but slow fat oxidation cannot cover a hard effort.</dd>
             </dl>
           </article>
         </div>

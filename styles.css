@@ -57,6 +57,13 @@ p { line-height: 1.6; }
 .mix-key-fat { background: #e0a45a; }
 .anaerobic-bar { height: 8px; margin-top: 8px; border: 1px solid #d5dde1; border-radius: 4px; overflow: hidden; background: #fff; }
 .anaerobic-fill { display: block; height: 100%; width: 100%; background: #c2603a; transform: scaleX(0); transform-origin: left center; transition: transform .25s ease; }
+.sustain { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sustain-head { display: flex; align-items: baseline; gap: 8px; }
+.sustain-label { color: var(--muted); font-size: .85rem; }
+.sustain-value { font-size: 1.05rem; }
+.sustain-limit { color: var(--muted); font-size: .85rem; }
+.sustain-bar { flex: 1 1 100%; height: 6px; border-radius: 3px; background: #edf1f3; overflow: hidden; }
+.sustain-fill { display: block; height: 100%; width: 100%; background: #4a86a8; transform: scaleX(0); transform-origin: left center; transition: transform .25s ease; }
 .story-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .story-controls button {
   font: inherit;
@@ -157,5 +164,5 @@ footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene [data-min-step], .scene [data-max-step] { transition: none; }
-  .mix-carb, .mix-fat, .anaerobic-fill { transition: none; }
+  .mix-carb, .mix-fat, .anaerobic-fill, .sustain-fill { transition: none; }
 }

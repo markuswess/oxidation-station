@@ -58,6 +58,12 @@
       note: 'Approximate yields for complete oxidation: about 30 ATP per glucose and 106 per 16-carbon fatty acid. Speeds and yields are illustrative.',
       desc: 'The carbohydrate route is drawn moving faster than the fat route. Approximate ATP yields are shown per molecule. ATP travels to a running stick figure.',
     },
+    {
+      title: 'How long?',
+      caption: 'Sustainable duration falls steeply as pace rises or oxygen falls. The estimate under the sliders combines a finite anaerobic reserve with glycogen use.',
+      note: 'Illustrative only: it ignores heat, hydration, and how fatigue feels.',
+      desc: 'The model estimates how long the current pace can be held, based on pace, oxygen supply, and the carbohydrate share. The estimate is illustrative.',
+    },
   ];
 
   const scene = document.getElementById('scene');
@@ -79,6 +85,9 @@
   const fatShareEl = document.getElementById('fat-share');
   const anaerobicFill = document.getElementById('anaerobic-fill');
   const anaerobicSummary = document.getElementById('anaerobic-summary');
+  const sustainValue = document.getElementById('sustain-value');
+  const sustainLimit = document.getElementById('sustain-limit');
+  const sustainFill = document.getElementById('sustain-fill');
   const o2Flows = document.querySelectorAll('.o2-flow');
 
   const atpPath = document.getElementById('atp-path');
@@ -160,6 +169,31 @@
     };
   }
 
+  // Illustrative endurance model: a finite anaerobic reserve and a finite
+  // glycogen store. Constants are chosen for plausible durations, not fitted to
+  // data. Above 80% pace a small anaerobic contribution is assumed even with
+  // ample oxygen.
+  const ANAEROBIC_RESERVE = 1.5;
+  const GLYCOGEN_STORE = 12;
+
+  function estimateDuration(pace, carb, oxygenLimited) {
+    const baseline = Math.max(0, pace - 0.8) * 1.25;
+    const anaerobicLoad = Math.min(1, oxygenLimited + baseline);
+    const anaerobicTime = anaerobicLoad > 0
+      ? ANAEROBIC_RESERVE / (anaerobicLoad * Math.max(pace, 0.01))
+      : Infinity;
+    const glycogenTime = GLYCOGEN_STORE / (Math.pow(pace, 2.5) * carb + 0.0001);
+    return anaerobicTime < glycogenTime
+      ? { minutes: anaerobicTime, limit: 'anaerobic capacity' }
+      : { minutes: glycogenTime, limit: 'glycogen' };
+  }
+
+  function formatDuration(minutes) {
+    if (!Number.isFinite(minutes) || minutes >= 240) return '4 h+';
+    if (minutes >= 90) return `~${(minutes / 60).toFixed(1)} h`;
+    return `~${Math.round(minutes)} min`;
+  }
+
   function updateModel() {
     const pace = Number(paceInput.value) / 100;
     const oxygen = Number(oxygenInput.value) / 100;
@@ -180,13 +214,24 @@
     anaerobicFill.style.transform = `scaleX(${oxygenLimited.toFixed(2)})`;
     anaerobicSummary.textContent = `Oxygen-limited ${limitedPct}%`;
 
+    const duration = estimateDuration(pace, carb, oxygenLimited);
+    const durationText = formatDuration(duration.minutes);
+    sustainValue.textContent = durationText;
+    sustainLimit.textContent = `limited by ${duration.limit}`;
+    const barPct = Math.min(
+      100,
+      (Math.log10(Math.min(duration.minutes, 240) + 1) / Math.log10(241)) * 100,
+    );
+    sustainFill.style.transform = `scaleX(${(barPct / 100).toFixed(3)})`;
+    sustainFill.style.background = duration.limit === 'anaerobic capacity' ? '#c2603a' : '#4a86a8';
+
     paceInput.setAttribute(
       'aria-valuetext',
-      `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat`,
+      `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat, sustainable for ${durationText}`,
     );
     oxygenInput.setAttribute(
       'aria-valuetext',
-      `${Math.round(oxygen * 100)} percent of demand, ${limitedPct} percent of ATP oxygen-limited`,
+      `${Math.round(oxygen * 100)} percent of demand, ${limitedPct} percent of ATP oxygen-limited, sustainable for ${durationText}`,
     );
 
     flows.carb.style.strokeWidth = (1.5 + 2.5 * carb).toFixed(2);
