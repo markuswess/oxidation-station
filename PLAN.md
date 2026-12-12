@@ -1,7 +1,7 @@
 # Oxidation Station — v1 implementation plan
 
-Status: agreed 2026-12-12. Increment 1 and the pace control are implemented; the
-remaining increments are pending.
+Status: agreed 2026-12-12. Increments 1, 1b, and 2 are implemented; increments 3–4
+are pending.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the
@@ -112,7 +112,7 @@ moderate intensity. Step 6 should revisit those points.
 Done when: moving the slider changes stride speed and the mix bar, and the model
 is clearly labelled as illustrative.
 
-### Increment 2 — the converter and oxygen (steps 1–2)
+### Increment 2 — the converter and oxygen (steps 1–2, implemented)
 
 - Unfold the converter into a simplified mitochondrion.
 - Add the O₂ inlet, water output, and the electron-carrier conveyor sketch.

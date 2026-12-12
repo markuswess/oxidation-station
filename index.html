@@ -20,9 +20,17 @@
           <p class="story-step" id="story-step">The loop</p>
         </div>
         <div class="diagram-scroll">
-          <svg id="scene" class="scene" viewBox="0 140 1000 230" role="img" aria-labelledby="scene-title scene-desc">
+          <svg id="scene" class="scene" viewBox="0 135 1000 240" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
             <desc id="scene-desc">Carbohydrate and fat flow into a converter box that makes ATP. ATP travels to a running stick figure. For now the converter is a black box and oxygen is not shown.</desc>
+            <defs>
+              <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8fb0"></path>
+              </marker>
+              <marker id="carrier-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#b7a8cf"></path>
+              </marker>
+            </defs>
 
             <g data-min-step="0">
               <g>
@@ -39,10 +47,25 @@
               <path class="flow" id="flow-carb" d="M 200 185 C 270 185 330 215 400 228"></path>
               <path class="flow" id="flow-fat" d="M 200 285 C 270 285 330 288 400 286"></path>
 
-              <g>
+              <g data-min-step="0" data-max-step="0">
                 <rect class="box converter-box" x="400" y="195" width="200" height="120" rx="16"></rect>
                 <text class="box-title" x="500" y="245">Energy converter</text>
                 <text class="box-sub" x="500" y="267">makes ATP</text>
+              </g>
+
+              <g data-min-step="1">
+                <rect class="mito-blob" x="400" y="185" width="200" height="140" rx="48"></rect>
+                <text class="mito-title" x="500" y="207">Mitochondrion</text>
+              </g>
+
+              <g data-min-step="2">
+                <line class="carrier-track" x1="422" y1="262" x2="546" y2="262" marker-end="url(#carrier-arrow)"></line>
+                <g id="carrier-dots"></g>
+                <text class="carrier-label" x="484" y="290">electron carriers</text>
+                <path class="o2-flow" d="M 556 158 V 256" marker-end="url(#o2-arrow)"></path>
+                <text class="o2-label" x="556" y="150">O₂</text>
+                <path class="o2-flow" d="M 556 268 V 336" marker-end="url(#o2-arrow)"></path>
+                <text class="o2-label" x="556" y="358">H₂O</text>
               </g>
 
               <path class="atp-path" id="atp-path" d="M 600 255 C 650 255 690 248 735 255"></path>

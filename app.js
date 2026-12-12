@@ -14,6 +14,19 @@
       title: 'The loop',
       caption: 'Muscles run on ATP, and they spend it within seconds. To keep running, ATP has to be remade continuously from the fuel you eat.',
       note: 'Simplified for now: the converter is a black box, and oxygen is not shown yet.',
+      desc: 'Carbohydrate and fat flow into a converter box that makes ATP. ATP travels to a running stick figure. For now the converter is a black box and oxygen is not shown.',
+    },
+    {
+      title: 'Inside the converter',
+      caption: 'The converter is a mitochondrion, a small structure inside the muscle cell. Most of the ATP used during endurance exercise is made here.',
+      note: 'The drawing is schematic: the folded inner membrane where the machinery sits is left out.',
+      desc: 'Carbohydrate and fat flow into a mitochondrion, which makes ATP. ATP travels to a running stick figure.',
+    },
+    {
+      title: "Oxygen's job",
+      caption: 'Oxygen is the end of the line: it accepts electrons from carrier molecules and becomes water. That keeps the conveyor moving and ATP being made — which is why breathing rises with pace.',
+      note: "Oxygen doesn't burn fuel directly; it takes electrons at the end of a chain.",
+      desc: 'Carbohydrate and fat flow into a mitochondrion. Inside, electron carriers move along a chain toward oxygen, which becomes water. ATP travels to a running stick figure.',
     },
   ];
 
@@ -35,6 +48,7 @@
 
   const atpPath = document.getElementById('atp-path');
   const atpDots = document.getElementById('atp-dots');
+  const sceneDesc = document.getElementById('scene-desc');
   const bob = document.getElementById('bob');
   const flows = {
     carb: document.getElementById('flow-carb'),
@@ -60,6 +74,16 @@
   }
 
   const atpLength = atpPath.getTotalLength();
+
+  const carrierHost = document.getElementById('carrier-dots');
+  const carriers = [];
+  for (let i = 0; i < 4; i++) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'carrier-dot');
+    dot.setAttribute('r', '3.5');
+    carrierHost.appendChild(dot);
+    carriers.push(dot);
+  }
 
   const state = {
     step: 0,
@@ -145,6 +169,13 @@
     for (const flow of Object.values(flows)) {
       flow.style.strokeDashoffset = (-(phase * 48)).toFixed(1);
     }
+
+    carriers.forEach((dot, index) => {
+      const position = (phase * 2 + index / carriers.length) % 1;
+      dot.setAttribute('cx', (422 + position * 122).toFixed(1));
+      dot.setAttribute('cy', '262');
+      dot.style.opacity = Math.min(1, position / 0.12, (1 - position) / 0.12).toFixed(2);
+    });
   }
 
   function frame(now) {
@@ -180,14 +211,17 @@
     state.step = clamped;
     const step = STEPS[clamped];
 
-    stepTitle.textContent = step.title;
+    stepTitle.textContent = `${clamped + 1} / ${STEPS.length} · ${step.title}`;
     caption.textContent = step.caption;
     note.textContent = step.note || '';
     note.hidden = !step.note;
+    sceneDesc.textContent = step.desc;
 
     scene.dataset.step = String(clamped);
-    scene.querySelectorAll('[data-min-step]').forEach((layer) => {
-      const hidden = Number(layer.dataset.minStep) > clamped;
+    scene.querySelectorAll('[data-min-step], [data-max-step]').forEach((layer) => {
+      const min = layer.dataset.minStep === undefined ? 0 : Number(layer.dataset.minStep);
+      const max = layer.dataset.maxStep === undefined ? Infinity : Number(layer.dataset.maxStep);
+      const hidden = clamped < min || clamped > max;
       layer.classList.toggle('is-hidden', hidden);
       layer.setAttribute('aria-hidden', hidden ? 'true' : 'false');
     });

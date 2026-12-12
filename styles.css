@@ -69,11 +69,18 @@ p { line-height: 1.6; }
 .story-controls button:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
 
 .scene { display: block; width: 100%; min-width: 850px; height: auto; }
-.scene [data-min-step] { transition: opacity .5s ease; }
+.scene [data-min-step], .scene [data-max-step] { transition: opacity .5s ease; }
 .scene .is-hidden { opacity: 0; }
 .scene .box { stroke: #71818b; stroke-width: 1.5; }
 .scene .fuel-box { fill: var(--orange); }
 .scene .converter-box { fill: var(--purple); }
+.scene .mito-blob { fill: #f4eefb; stroke: #b7a8cf; stroke-width: 2; }
+.scene .mito-title { fill: #62527c; text-anchor: middle; font-size: 12px; font-weight: 650; }
+.scene .carrier-track { stroke: #b7a8cf; stroke-width: 2; stroke-dasharray: 4 5; }
+.scene .carrier-dot { fill: #8f74b8; }
+.scene .carrier-label { fill: #7a6a92; text-anchor: middle; font-size: 10.5px; }
+.scene .o2-flow { fill: none; stroke: #4f8fb0; stroke-width: 2; }
+.scene .o2-label { fill: #3a6f88; text-anchor: middle; font-size: 12px; font-weight: 600; }
 .scene .box-title { fill: var(--ink); text-anchor: middle; font-size: 15px; font-weight: 650; }
 .scene .box-sub { fill: var(--muted); text-anchor: middle; font-size: 11.5px; }
 .scene .flow { fill: none; stroke: #b9893f; stroke-width: 2; stroke-dasharray: 5 7; stroke-linecap: round; }
@@ -117,6 +124,6 @@ footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene [data-min-step] { transition: none; }
+  .scene [data-min-step], .scene [data-max-step] { transition: none; }
   .mix-carb, .mix-fat { transition: none; }
 }
