@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A simple visual guide to carbohydrate and fat oxidation during endurance exercise.">
+    <title>Oxidation Station — How fuel reaches ATP</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #17212b;
+        background: #f5f7f8;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --ink: #17212b;
+        --muted: #52616b;
+        --line: #566875;
+        --blue: #dceefa;
+        --orange: #fff0d9;
+        --green: #e2f2e7;
+        --purple: #eee8f8;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px; }
+      h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.04em; }
+      h2 { margin: 0 0 12px; font-size: 1.3rem; }
+      p { line-height: 1.6; }
+      .intro { max-width: 760px; margin: 12px 0 28px; color: var(--muted); font-size: 1.08rem; }
+      .diagram-panel, .note { border: 1px solid #d5dde1; border-radius: 14px; background: white; }
+      .diagram-panel { padding: 14px; }
+      .diagram-scroll { overflow-x: auto; }
+      svg { display: block; width: 100%; min-width: 850px; height: auto; }
+      .mitochondrion { fill: #f7f4fb; stroke: #b7a8cf; stroke-width: 2; stroke-dasharray: 8 6; }
+      .compartment-label { fill: #62527c; font-size: 16px; font-weight: 700; }
+      .node rect { stroke: #71818b; stroke-width: 1.5; rx: 13; }
+      .node text { fill: var(--ink); text-anchor: middle; font-size: 17px; font-weight: 650; }
+      .node .small { font-size: 13px; font-weight: 450; }
+      .fuel rect { fill: var(--orange); }
+      .glycolysis rect, .pyruvate rect { fill: var(--blue); }
+      .mito-node rect { fill: var(--purple); }
+      .energy rect { fill: var(--green); }
+      .arrow { fill: none; stroke: var(--line); stroke-width: 2.5; marker-end: url(#arrow); }
+      .arrow-label { fill: var(--muted); font-size: 13px; }
+      .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 14px 4px 2px; color: var(--muted); font-size: .9rem; }
+      .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border: 1px solid #71818b; border-radius: 3px; vertical-align: -1px; }
+      .legend .fuel-key::before { background: var(--orange); }
+      .legend .path-key::before { background: var(--blue); }
+      .legend .mito-key::before { background: var(--purple); }
+      .legend .energy-key::before { background: var(--green); }
+      .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 20px; }
+      .note { padding: 18px 20px; }
+      .note h2 { font-size: 1.05rem; }
+      .note p { margin: 0; color: var(--muted); }
+      .caution { margin-top: 20px; padding: 14px 18px; border-left: 4px solid #bc812c; background: #fff8eb; color: #55452d; }
+      .caution p { margin: 0; }
+      footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
+      @media (max-width: 600px) {
+        main { width: min(100% - 20px, 1120px); padding-top: 30px; }
+        .diagram-panel { padding: 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>How fuel reaches ATP</h1>
+        <p class="intro">Carbohydrate and fat enter different pathways, but both can supply acetyl-CoA and electron carriers to mitochondrial energy metabolism. This first view maps the main connections.</p>
+      </header>
+
+      <section class="diagram-panel" aria-labelledby="pathway-heading">
+        <h2 id="pathway-heading">A simplified pathway map</h2>
+        <div class="diagram-scroll" role="region" aria-label="Scrollable metabolic pathway diagram" tabindex="0">
+          <svg viewBox="0 0 1100 650" role="img" aria-labelledby="svg-title svg-description">
+            <title id="svg-title">Pathways from carbohydrate and fat to ATP</title>
+            <desc id="svg-description">Carbohydrate passes through glycolysis to pyruvate. Pyruvate can form lactate or enter the mitochondrion and become acetyl-CoA. Fatty acids undergo mitochondrial beta oxidation to produce acetyl-CoA and electron carriers. Acetyl-CoA enters the TCA cycle. Electron carriers deliver electrons to the electron transport chain; oxygen accepts electrons at its end, supporting ATP synthesis.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#566875"></path>
+              </marker>
+            </defs>
+
+            <rect class="mitochondrion" x="225" y="188" width="865" height="430" rx="25"></rect>
+            <text class="compartment-label" x="247" y="218">MITOCHONDRION</text>
+
+            <!-- Connections -->
+            <path class="arrow" d="M 205 92 H 245"></path>
+            <path class="arrow" d="M 415 92 H 455"></path>
+            <path class="arrow" d="M 625 93 H 720"></path>
+            <path class="arrow" d="M 540 128 V 250 H 470"></path>
+            <path class="arrow" d="M 575 281 H 650"></path>
+            <path class="arrow" d="M 415 390 H 650 V 320"></path>
+            <path class="arrow" d="M 780 281 H 825"></path>
+            <path class="arrow" d="M 900 321 V 375"></path>
+            <path class="arrow" d="M 825 415 H 750 V 490"></path>
+            <path class="arrow" d="M 900 455 V 490"></path>
+            <path class="arrow" d="M 815 530 H 830"></path>
+            <path class="arrow" d="M 965 530 H 985"></path>
+            <path class="arrow" d="M 335 426 V 470 H 800 V 415 H 825"></path>
+
+            <!-- Pathway nodes -->
+            <g class="node fuel" transform="translate(35 57)">
+              <rect width="170" height="72"></rect>
+              <text x="85" y="31">Carbohydrate</text>
+              <text class="small" x="85" y="52">e.g. glucose</text>
+            </g>
+            <g class="node glycolysis" transform="translate(245 57)">
+              <rect width="170" height="72"></rect>
+              <text x="85" y="31">Glycolysis</text>
+              <text class="small" x="85" y="52">cytosol</text>
+            </g>
+            <g class="node pyruvate" transform="translate(455 57)">
+              <rect width="170" height="72"></rect>
+              <text x="85" y="31">Pyruvate</text>
+              <text class="small" x="85" y="52">pathway branch point</text>
+            </g>
+            <g class="node mito-node" transform="translate(720 57)">
+              <rect width="170" height="72"></rect>
+              <text x="85" y="31">Lactate</text>
+              <text class="small" x="85" y="52">can be reused elsewhere</text>
+            </g>
+            <g class="node mito-node" transform="translate(435 245)">
+              <rect width="140" height="72"></rect>
+              <text x="70" y="28">Pyruvate</text>
+              <text class="small" x="70" y="49">oxidation</text>
+            </g>
+            <g class="node fuel" transform="translate(35 354)">
+              <rect width="170" height="72"></rect>
+              <text x="85" y="31">Fatty acids</text>
+              <text class="small" x="85" y="52">from stored or dietary fat</text>
+            </g>
+            <g class="node glycolysis" transform="translate(245 354)">
+              <rect width="170" height="72"></rect>
+              <text x="85" y="28">Beta oxidation</text>
+              <text class="small" x="85" y="49">shortens fatty acids</text>
+            </g>
+            <g class="node mito-node" transform="translate(650 245)">
+              <rect width="130" height="72"></rect>
+              <text x="65" y="31">Acetyl-CoA</text>
+              <text class="small" x="65" y="52">common entry point</text>
+            </g>
+            <g class="node mito-node" transform="translate(825 245)">
+              <rect width="150" height="76"></rect>
+              <text x="75" y="32">TCA cycle</text>
+              <text class="small" x="75" y="54">citric acid cycle</text>
+            </g>
+            <g class="node energy" transform="translate(825 375)">
+              <rect width="150" height="80"></rect>
+              <text x="75" y="29">NADH + FADH₂</text>
+              <text class="small" x="75" y="52">electron carriers</text>
+            </g>
+            <g class="node mito-node" transform="translate(650 490)">
+              <rect width="165" height="80"></rect>
+              <text x="82" y="29">Electron transport</text>
+              <text class="small" x="82" y="52">chain</text>
+            </g>
+            <g class="node energy" transform="translate(830 490)">
+              <rect width="135" height="80"></rect>
+              <text x="67" y="29">ATP synthase</text>
+              <text class="small" x="67" y="52">uses proton gradient</text>
+            </g>
+            <g class="node energy" transform="translate(985 490)">
+              <rect width="95" height="80"></rect>
+              <text x="47" y="36">ATP</text>
+              <text class="small" x="47" y="57">made</text>
+            </g>
+            <text class="arrow-label" x="650" y="590">O₂ accepts electrons; H₂O forms</text>
+            <text class="arrow-label" x="987" y="589">usable energy</text>
+            <text class="arrow-label" x="502" y="450">also produces electron carriers</text>
+          </svg>
+        </div>
+        <div class="legend" aria-label="Diagram key">
+          <span class="fuel-key">Fuel inputs</span>
+          <span class="path-key">Pathway steps</span>
+          <span class="mito-key">Mitochondrial processes</span>
+          <span class="energy-key">Energy carriers and output</span>
+        </div>
+      </section>
+
+      <section class="notes" aria-label="Pathway notes">
+        <article class="note">
+          <h2>Two routes, shared machinery</h2>
+          <p>Carbohydrate can reach acetyl-CoA through pyruvate oxidation. Fatty acids produce acetyl-CoA through beta oxidation. Both routes also contribute electron carriers. Glycolysis itself makes a small amount of ATP, not shown here.</p>
+        </article>
+        <article class="note">
+          <h2>Pyruvate and lactate</h2>
+          <p>Pyruvate can be converted to lactate. Lactate is not simply waste: it can travel to other tissues and be oxidized or used to make glucose.</p>
+        </article>
+        <article class="note">
+          <h2>Oxygen’s role</h2>
+          <p>Oxygen accepts electrons at the end of the electron transport chain. This supports the process that maintains the proton gradient used by ATP synthase.</p>
+        </article>
+      </section>
+
+      <aside class="caution" aria-label="Model limitation">
+        <p><strong>Scope:</strong> This is a pathway illustration, not a quantitative model. It omits reaction details, regulation, transport constraints, and relative pathway rates; arrow sizes do not represent flux.</p>
+      </aside>
+
+      <footer>Oxidation Station · First browser-based pathway prototype</footer>
+    </main>
+  </body>
+</html>
