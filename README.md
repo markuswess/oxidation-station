@@ -47,9 +47,9 @@ These connections should not create duplicate databases or imply that personal d
 
 Early prototype: a dependency-free browser page shows an animated energy-flow
 story alongside a static reference map of carbohydrate and fat oxidation. The
-first three story steps and a pace slider that previews the carbohydrate/fat
-mix are implemented; the remaining steps are planned in `PLAN.md`. No
-quantitative simulation exists yet.
+first five story steps and a pace slider that previews the carbohydrate/fat
+mix are implemented; the shared-furnace step remains, as planned in `PLAN.md`.
+No quantitative simulation exists yet.
 
 ## Development
 

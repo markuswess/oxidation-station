@@ -28,6 +28,18 @@
       note: "Oxygen doesn't burn fuel directly; it takes electrons at the end of a chain.",
       desc: 'Carbohydrate and fat flow into a mitochondrion. Inside, electron carriers move along a chain toward oxygen, which becomes water. ATP travels to a running stick figure.',
     },
+    {
+      title: 'Carbohydrate',
+      caption: 'Carbohydrate is broken down in the cytosol, outside the mitochondrion. The product, pyruvate, enters the mitochondrion, where far more ATP can be made. Glycolysis itself makes only a little ATP.',
+      note: 'Glycolysis happens in the cytosol, the fluid around the mitochondrion. It does not need oxygen.',
+      desc: 'Carbohydrate is broken down through glycolysis to pyruvate outside the mitochondrion, making a little ATP. Pyruvate enters the mitochondrion. ATP travels to a running stick figure.',
+    },
+    {
+      title: 'Fat',
+      caption: 'Fat is stored as fatty acids. They are carried into the mitochondrion and chopped into two-carbon pieces, which feed the same machinery as carbohydrate.',
+      note: 'Fat is energy-dense, but it needs more oxygen and responds more slowly to a change in pace than carbohydrate.',
+      desc: 'Fatty acids enter the mitochondrion and are broken into two-carbon pieces through beta oxidation. Both fuels feed the same machinery. ATP travels to a running stick figure.',
+    },
   ];
 
   const scene = document.getElementById('scene');
@@ -173,7 +185,7 @@
     carriers.forEach((dot, index) => {
       const position = (phase * 2 + index / carriers.length) % 1;
       dot.setAttribute('cx', (422 + position * 122).toFixed(1));
-      dot.setAttribute('cy', '262');
+      dot.setAttribute('cy', '252');
       dot.style.opacity = Math.min(1, position / 0.12, (1 - position) / 0.12).toFixed(2);
     });
   }

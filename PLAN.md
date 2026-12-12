@@ -1,7 +1,7 @@
 # Oxidation Station — v1 implementation plan
 
-Status: agreed 2026-12-12. Increments 1, 1b, and 2 are implemented; increments 3–4
-are pending.
+Status: agreed 2026-12-12. Increments 1, 1b, 2, and 3 are implemented;
+increment 4 is pending.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the
@@ -120,7 +120,7 @@ is clearly labelled as illustrative.
 Done when: a viewer can follow "ATP is made in mitochondria" and "oxygen is
 needed at the end of the chain" from these two steps alone.
 
-### Increment 3 — carbohydrate and fat (steps 3–4)
+### Increment 3 — carbohydrate and fat (steps 3–4, implemented)
 
 - Add the glycolysis → pyruvate → mitochondrion route with its small early ATP.
 - Add the fatty-acid route and its oxygen-hungry, slower character.

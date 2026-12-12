@@ -81,6 +81,10 @@ p { line-height: 1.6; }
 .scene .carrier-label { fill: #7a6a92; text-anchor: middle; font-size: 10.5px; }
 .scene .o2-flow { fill: none; stroke: #4f8fb0; stroke-width: 2; }
 .scene .o2-label { fill: #3a6f88; text-anchor: middle; font-size: 12px; font-weight: 600; }
+.scene .pathway-pill { fill: var(--blue); stroke: #7fa8c4; stroke-width: 1.5; }
+.scene .pill-title { fill: var(--ink); text-anchor: middle; font-size: 11.5px; font-weight: 650; }
+.scene .local-atp { fill: #2e7d4f; }
+.scene .local-atp-label { fill: #2e7d4f; font-size: 9px; }
 .scene .box-title { fill: var(--ink); text-anchor: middle; font-size: 15px; font-weight: 650; }
 .scene .box-sub { fill: var(--muted); text-anchor: middle; font-size: 11.5px; }
 .scene .flow { fill: none; stroke: #b9893f; stroke-width: 2; stroke-dasharray: 5 7; stroke-linecap: round; }

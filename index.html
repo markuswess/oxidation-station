@@ -59,13 +59,31 @@
               </g>
 
               <g data-min-step="2">
-                <line class="carrier-track" x1="422" y1="262" x2="546" y2="262" marker-end="url(#carrier-arrow)"></line>
+                <line class="carrier-track" x1="422" y1="252" x2="546" y2="252" marker-end="url(#carrier-arrow)"></line>
                 <g id="carrier-dots"></g>
-                <text class="carrier-label" x="484" y="290">electron carriers</text>
-                <path class="o2-flow" d="M 556 158 V 256" marker-end="url(#o2-arrow)"></path>
+                <text class="carrier-label" x="484" y="240">electron carriers</text>
+                <path class="o2-flow" d="M 556 158 V 246" marker-end="url(#o2-arrow)"></path>
                 <text class="o2-label" x="556" y="150">O₂</text>
-                <path class="o2-flow" d="M 556 268 V 336" marker-end="url(#o2-arrow)"></path>
+                <path class="o2-flow" d="M 556 258 V 336" marker-end="url(#o2-arrow)"></path>
                 <text class="o2-label" x="556" y="358">H₂O</text>
+              </g>
+
+              <g data-min-step="3">
+                <g>
+                  <rect class="pathway-pill" x="212" y="172" width="88" height="32" rx="9"></rect>
+                  <text class="pill-title" x="256" y="192">Glycolysis</text>
+                </g>
+                <g>
+                  <rect class="pathway-pill" x="312" y="198" width="84" height="34" rx="9"></rect>
+                  <text class="pill-title" x="354" y="220">Pyruvate</text>
+                </g>
+                <circle class="local-atp" cx="222" cy="221" r="3.5"></circle>
+                <text class="local-atp-label" x="230" y="225">a little ATP</text>
+              </g>
+
+              <g data-min-step="4">
+                <rect class="pathway-pill" x="406" y="272" width="110" height="32" rx="9"></rect>
+                <text class="pill-title" x="461" y="293">Beta oxidation</text>
               </g>
 
               <path class="atp-path" id="atp-path" d="M 600 255 C 650 255 690 248 735 255"></path>
