@@ -4,7 +4,7 @@
 
 - [x] Choose the initial implementation technology (plain HTML/CSS and inline SVG).
 - [x] Create a single pathway view for carbohydrate and fat oxidation.
-- [ ] Make the main view an animated energy-flow story: carbohydrate through metabolism, oxygen entering at the electron transport chain, and ATP reaching muscle to drive a runner's stride. Keep the motion qualitative, not stoichiometric.
+- [ ] Make the main view an animated energy-flow story: carbohydrate through metabolism, oxygen entering at the electron transport chain, and ATP reaching muscle to drive a runner's stride. Keep the motion qualitative, not stoichiometric. (Agreed breakdown and increments: see `PLAN.md`.)
 - [ ] Add pause support and respect reduced-motion preferences.
 - [ ] Add fat oxidation as a second animated fuel route after the carbohydrate flow is clear.
 - [ ] Add concise explanations for glycolysis, pyruvate, lactate, beta oxidation, the TCA cycle, and oxidative phosphorylation.

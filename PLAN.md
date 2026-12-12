@@ -1,0 +1,144 @@
+# Oxidation Station — v1 implementation plan
+
+Status: agreed 2026-12-12. No implementation started.
+
+This plan covers the animated "energy-flow story" that replaces the static-only
+first view. It is an educational illustration, not a quantitative model; see the
+guardrails at the end.
+
+## Audience
+
+Runners and coaches who understand training vocabulary (aerobic/anaerobic,
+lactate threshold, VO₂max, "fat-burning", fuelling) but have no biochemistry
+background. The page must never assume knowledge of acetyl-CoA, NADH, the TCA
+cycle, or similar, and must gloss every term it introduces in everyday language.
+
+The audience's working model — "carbs are fast, fat is slow and oxygen-hungry,
+oxygen matters" — is broadly correct. The story confirms and sharpens it rather
+than contradicting it.
+
+## Agreed decisions
+
+1. **Oxygen is revealed at step 2**, not in the opening frame. Step 0 carries a
+   one-line note that it is deliberately incomplete ("we'll come back to what
+   else is needed").
+2. **The existing detailed pathway map is the story's end state**, not a second
+   diagram. One SVG serves two modes: story mode (cumulative reveal) and full-map
+   mode (everything shown, reachable via a "show the full map" control so
+   returning visitors can skip the story).
+3. **Step order:** runner → converter → oxygen → carbs → fat → shared furnace →
+   the mix.
+4. **The runner is a stick figure.** Friendlier than an abstract muscle block and
+   cheap to animate.
+5. **Files split** into `index.html`, `styles.css`, `app.js` (classic script, no
+   modules, no build). Still opens directly from `file://` and works on Pages.
+
+## Story arc
+
+One fixed scene that grows. Each step adds a layer; earlier layers stay visible
+but fade back, so the user watches the simple picture accumulate into the full
+map.
+
+| # | Step | What appears | Idea |
+|---|---|---|---|
+| 0 | The loop | Runner, carbs + fat feeding a plain "converter" box, ATP dots flowing to the legs, fuel draining | Muscles run on ATP; it is spent within seconds and must be continuously remade |
+| 1 | The converter | The box unfolds into a simplified mitochondrion | Nearly all ATP is made inside mitochondria |
+| 2 | Oxygen | O₂ inlet, water out, conveyor-belt sketch of electron carriers | Oxygen is the end of the line: it accepts electrons, which keeps ATP synthesis running |
+| 3 | Carbs | Glucose → pyruvate (cytosol) with a little ATP; pyruvate enters the mitochondrion | Carbs are fast: some ATP without oxygen, much more with it |
+| 4 | Fat | Fatty acids escorted in and chopped into two-carbon pieces | Fat is energy-dense but oxygen-hungry and slower to ramp |
+| 5 | Shared furnace | Carb and fat arrows merge on the same cycle → carriers → chain → ATP | Both fuels pour into the same machinery |
+| 6 | The mix | Proportion of carbs vs fat, explicitly labelled a toy model | Which fuel dominates depends on intensity, training, and availability; it is modelled, not measured |
+
+Steps 0–5 are pathway illustration. Only step 6 is a model, and it must say so
+on screen.
+
+## Interaction model
+
+Two separate mechanisms, built in order:
+
+1. **Narrative steps (v1).** Back/Next controls, keyboard arrows, a short caption
+   per step. This is the guided story for a first-time visitor: they uncover the
+   system by advancing.
+2. **Detail-on-demand (v2, out of scope now).** Clicking a node opens a short
+   plain-language explanation ("what is the TCA cycle?"). For a curious second
+   pass; must not complicate the first cut.
+
+## Technical shape
+
+- No dependencies. `index.html` shell, `styles.css`, `app.js` with `defer`.
+- One `requestAnimationFrame` loop driving a single `phase` value; all motion is
+  derived from it. Pause, stepping, and reduced motion become trivial, and
+  scrubbing is possible later.
+- Stick figure by rotating nested SVG groups; ATP dots move along a path.
+- `prefers-reduced-motion`: no loop, a static labelled frame, step controls still
+  work.
+- Story/full-map modes toggle layer visibility via a `data-step` attribute rather
+  than duplicating markup.
+- Responsive: the scene keeps a fixed viewBox and scrolls horizontally on narrow
+  screens, consistent with the current page.
+
+## Increments
+
+Each increment ends in a working, committed state.
+
+### Increment 1 — scaffold + scene 0
+
+- Split the existing page into the three files without changing behaviour.
+- Add the phase loop, pause control, reduced-motion handling, step buttons, and
+  caption area.
+- Build scene 0: converter box, carb and fat inputs, ATP stream, stick runner,
+  with the "deliberately incomplete" note.
+
+Done when: the page animates, pauses, respects reduced motion, and step 0 is
+readable on its own.
+
+### Increment 2 — the converter and oxygen (steps 1–2)
+
+- Unfold the converter into a simplified mitochondrion.
+- Add the O₂ inlet, water output, and the electron-carrier conveyor sketch.
+
+Done when: a viewer can follow "ATP is made in mitochondria" and "oxygen is
+needed at the end of the chain" from these two steps alone.
+
+### Increment 3 — carbohydrate and fat (steps 3–4)
+
+- Add the glycolysis → pyruvate → mitochondrion route with its small early ATP.
+- Add the fatty-acid route and its oxygen-hungry, slower character.
+
+Done when: both fuel routes read clearly in the accumulated picture.
+
+### Increment 4 — shared furnace and the mix (steps 5–6)
+
+- Merge both routes onto the cycle → carriers → chain → ATP.
+- Bring the scene to its full-map end state, reachable directly via the
+  "show the full map" control.
+- Add the labelled toy-model view of the fuel mix.
+
+Done when: the full map is the natural conclusion of the story, and step 6 is
+visibly marked as interpretation.
+
+## Scientific guardrails
+
+- Motion rate stays constant; never imply animation speed equals metabolic flux.
+- No ATP-count numbers until the explicitly labelled model layer.
+- Terms are introduced with plain glosses, e.g. "electron transport chain — a
+  conveyor belt that passes electrons to oxygen".
+- The permanent scope note stays visible.
+- Step 6 is marked as interpretation, citing assumptions and limitations.
+- Keep personal training data out of examples.
+
+## Out of scope for v1
+
+- Detail-on-demand popovers.
+- The central-governor interpretive layer.
+- Controls for running speed, oxygen availability, and fuel availability beyond
+  the step-6 toy model.
+- Sharing/reloading a specific step via URL.
+- References section beyond the scope note.
+
+## Workflow
+
+After completing each increment: summarise what changed, check the increment's
+"done when" criteria (including reduced motion and keyboard use), commit, then
+**stop and ask the user whether to continue**. Do not start the next increment
+without that confirmation.
