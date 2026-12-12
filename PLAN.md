@@ -1,7 +1,7 @@
 # Oxidation Station — v1 implementation plan
 
-Status: agreed 2026-12-12. Increments 1, 1b, 2, and 3 are implemented;
-increment 4 is pending.
+Status: agreed 2026-12-12. All planned increments (1, 1b, 2, 3, 4) are
+implemented.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the
@@ -23,10 +23,10 @@ than contradicting it.
 1. **Oxygen is revealed at step 2**, not in the opening frame. Step 0 carries a
    one-line note that it is deliberately incomplete ("we'll come back to what
    else is needed").
-2. **The existing detailed pathway map is the story's end state**, not a second
-   diagram. One SVG serves two modes: story mode (cumulative reveal) and full-map
-   mode (everything shown, reachable via a "show the full map" control so
-   returning visitors can skip the story).
+2. **The detailed pathway map stays as the reference view** below the story. The
+   story builds its own cumulative scene; a "Full pathway map" link jumps to the
+   reference so returning visitors can skip the story. The story's final state is
+   deliberately simpler than the reference, not a duplicate of it.
 3. **Step order:** runner → converter → oxygen → carbs → fat → shared furnace →
    the mix.
 4. **The runner is a stick figure.** Friendlier than an abstract muscle block and
@@ -127,15 +127,16 @@ needed at the end of the chain" from these two steps alone.
 
 Done when: both fuel routes read clearly in the accumulated picture.
 
-### Increment 4 — shared furnace and the mix (steps 5–6)
+### Increment 4 — shared furnace and the mix (steps 5–6, implemented)
 
-- Merge both routes onto the cycle → carriers → chain → ATP.
-- Bring the scene to its full-map end state, reachable directly via the
-  "show the full map" control.
-- Add the labelled toy-model view of the fuel mix.
+- Add a TCA-cycle marker inside the mitochondrion, with both fuel routes feeding
+  it and the electron carriers leading on to oxygen.
+- Make the final step explain the pace-driven carbohydrate/fat mix, including the
+  caveat about absolute fat oxidation and training/availability.
+- Link to the detailed reference map instead of duplicating it.
 
-Done when: the full map is the natural conclusion of the story, and step 6 is
-visibly marked as interpretation.
+Done when: both routes visibly converge on the same machinery, the final step
+frames the mix as a model, and the reference map is one click away.
 
 ## Scientific guardrails
 

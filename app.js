@@ -40,6 +40,18 @@
       note: 'Fat is energy-dense, but it needs more oxygen and responds more slowly to a change in pace than carbohydrate.',
       desc: 'Fatty acids enter the mitochondrion and are broken into two-carbon pieces through beta oxidation. Both fuels feed the same machinery. ATP travels to a running stick figure.',
     },
+    {
+      title: 'The shared furnace',
+      caption: 'Both fuels end up in the same cycle, the TCA cycle. It loads electron carriers, which deliver electrons to oxygen and keep ATP being made.',
+      note: 'The TCA cycle is also called the citric acid cycle. The story shows it as a single furnace.',
+      desc: 'Carbohydrate and fat both enter the TCA cycle inside the mitochondrion. The cycle loads electron carriers, which pass electrons to oxygen. ATP travels to a running stick figure.',
+    },
+    {
+      title: 'The mix',
+      caption: 'Which fuel supplies more ATP depends on pace, training, and what is available. At higher pace, carbohydrate supplies a larger share. The bar below shows the mix for the current pace.',
+      note: "Illustrative, not a measurement: fat's share falls as pace rises, but absolute fat oxidation peaks at moderate intensity. Training and diet shift the curve.",
+      desc: 'The story ends with both fuels feeding the same mitochondrial machinery. A pace slider below changes the carbohydrate and fat shares, which are illustrative rather than measured.',
+    },
   ];
 
   const scene = document.getElementById('scene');
@@ -184,7 +196,7 @@
 
     carriers.forEach((dot, index) => {
       const position = (phase * 2 + index / carriers.length) % 1;
-      dot.setAttribute('cx', (422 + position * 122).toFixed(1));
+      dot.setAttribute('cx', (462 + position * 78).toFixed(1));
       dot.setAttribute('cy', '252');
       dot.style.opacity = Math.min(1, position / 0.12, (1 - position) / 0.12).toFixed(2);
     });
