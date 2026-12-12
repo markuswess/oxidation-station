@@ -1,0 +1,198 @@
+(() => {
+  'use strict';
+
+  // Duration of one full animation cycle. All motion is derived from a single
+  // phase value, so pausing, reduced motion, and later stepping stay simple.
+  const LOOP_MS = 2400;
+  const ATP_DOTS = 7;
+
+  // The story is data-driven; later increments add steps here and mark scene
+  // layers with data-min-step so they appear from that step onward.
+  const STEPS = [
+    {
+      title: 'The loop',
+      caption: 'Muscles run on ATP, and they spend it within seconds. To keep running, ATP has to be remade continuously from the fuel you eat.',
+      note: 'Simplified for now: the converter is a black box, and oxygen is not shown yet.',
+    },
+  ];
+
+  const scene = document.getElementById('scene');
+  const stepTitle = document.getElementById('story-step');
+  const caption = document.getElementById('story-caption');
+  const note = document.getElementById('story-note');
+  const reducedNote = document.getElementById('reduced-note');
+  const prevBtn = document.getElementById('story-prev');
+  const nextBtn = document.getElementById('story-next');
+  const pauseBtn = document.getElementById('story-pause');
+
+  const atpPath = document.getElementById('atp-path');
+  const atpDots = document.getElementById('atp-dots');
+  const bob = document.getElementById('bob');
+  const flows = [
+    document.getElementById('flow-carb'),
+    document.getElementById('flow-fat'),
+  ];
+
+  const legs = [
+    { hip: document.getElementById('leg-a'), knee: document.getElementById('leg-a-lower'), offset: 0 },
+    { hip: document.getElementById('leg-b'), knee: document.getElementById('leg-b-lower'), offset: Math.PI },
+  ];
+  const arms = [
+    { shoulder: document.getElementById('arm-a'), elbow: document.getElementById('arm-a-lower'), offset: 0 },
+    { shoulder: document.getElementById('arm-b'), elbow: document.getElementById('arm-b-lower'), offset: Math.PI },
+  ];
+
+  const dots = [];
+  for (let i = 0; i < ATP_DOTS; i++) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'atp-dot');
+    dot.setAttribute('r', '5');
+    atpDots.appendChild(dot);
+    dots.push(dot);
+  }
+
+  const atpLength = atpPath.getTotalLength();
+
+  const state = {
+    step: 0,
+    phase: 0,
+    playing: false,
+    reduced: false,
+    lastFrame: 0,
+  };
+
+  let frameId = 0;
+
+  function render(phase) {
+    const theta = phase * Math.PI * 2;
+
+    for (const leg of legs) {
+      const t = theta + leg.offset;
+      const hip = -30 * Math.sin(t);
+      const knee = 14 + 80 * Math.pow(Math.max(0, Math.cos(t)), 2);
+      leg.hip.setAttribute('transform', `rotate(${hip.toFixed(2)} 760 258)`);
+      leg.knee.setAttribute('transform', `rotate(${knee.toFixed(2)} 760 298)`);
+    }
+
+    for (const arm of arms) {
+      const t = theta + arm.offset;
+      const shoulder = 22 * Math.sin(t);
+      const elbow = -(62 + 10 * Math.sin(t + 0.6));
+      arm.shoulder.setAttribute('transform', `rotate(${shoulder.toFixed(2)} 764 204)`);
+      arm.elbow.setAttribute('transform', `rotate(${elbow.toFixed(2)} 764 230)`);
+    }
+
+    // Drop the body as the legs split, so the stance foot stays near the ground.
+    const bobY = 6 - 6 * Math.cos(2 * theta);
+    bob.setAttribute('transform', `translate(0 ${bobY.toFixed(2)})`);
+
+    const travelled = phase * 2;
+    dots.forEach((dot, index) => {
+      const position = (travelled + index / ATP_DOTS) % 1;
+      const point = atpPath.getPointAtLength(position * atpLength);
+      dot.setAttribute('cx', point.x.toFixed(1));
+      dot.setAttribute('cy', point.y.toFixed(1));
+      const fadeIn = Math.min(1, position / 0.08);
+      const fadeOut = Math.min(1, (1 - position) / 0.16);
+      dot.style.opacity = Math.min(fadeIn, fadeOut).toFixed(2);
+    });
+
+    for (const flow of flows) {
+      flow.style.strokeDashoffset = (-(phase * 48)).toFixed(1);
+    }
+  }
+
+  function frame(now) {
+    if (!state.lastFrame) state.lastFrame = now;
+    const delta = Math.min(now - state.lastFrame, 100);
+    state.lastFrame = now;
+    state.phase = (state.phase + delta / LOOP_MS) % 1;
+    render(state.phase);
+    frameId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (frameId) return;
+    state.lastFrame = 0;
+    frameId = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    if (!frameId) return;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  }
+
+  function setPlaying(playing) {
+    state.playing = playing;
+    pauseBtn.textContent = playing ? 'Pause' : 'Play';
+    if (playing) start();
+    else stop();
+  }
+
+  function setStep(index) {
+    const clamped = Math.max(0, Math.min(STEPS.length - 1, index));
+    state.step = clamped;
+    const step = STEPS[clamped];
+
+    stepTitle.textContent = step.title;
+    caption.textContent = step.caption;
+    note.textContent = step.note || '';
+    note.hidden = !step.note;
+
+    scene.dataset.step = String(clamped);
+    scene.querySelectorAll('[data-min-step]').forEach((layer) => {
+      const hidden = Number(layer.dataset.minStep) > clamped;
+      layer.classList.toggle('is-hidden', hidden);
+      layer.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+    });
+
+    prevBtn.disabled = clamped === 0;
+    nextBtn.disabled = clamped === STEPS.length - 1;
+  }
+
+  const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function applyMotionPreference() {
+    state.reduced = reduceQuery.matches;
+    if (state.reduced) {
+      stop();
+      state.playing = false;
+      state.phase = 0.12;
+      render(state.phase);
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Paused';
+      reducedNote.hidden = false;
+    } else {
+      pauseBtn.disabled = false;
+      reducedNote.hidden = true;
+      setPlaying(true);
+    }
+  }
+
+  prevBtn.addEventListener('click', () => setStep(state.step - 1));
+  nextBtn.addEventListener('click', () => setStep(state.step + 1));
+  pauseBtn.addEventListener('click', () => setPlaying(!state.playing));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.target.closest('input, textarea, select, button')) return;
+    if (event.key === 'ArrowRight' && !nextBtn.disabled) {
+      setStep(state.step + 1);
+      event.preventDefault();
+    } else if (event.key === 'ArrowLeft' && !prevBtn.disabled) {
+      setStep(state.step - 1);
+      event.preventDefault();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else if (state.playing) start();
+  });
+
+  reduceQuery.addEventListener('change', applyMotionPreference);
+
+  setStep(0);
+  render(state.phase);
+  applyMotionPreference();
+})();

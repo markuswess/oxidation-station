@@ -45,8 +45,14 @@ These connections should not create duplicate databases or imply that personal d
 
 ## Status
 
-Early prototype: a dependency-free browser page shows a static pathway map for carbohydrate and fat oxidation. No quantitative simulation or animation has been implemented yet.
+Early prototype: a dependency-free browser page shows an animated energy-flow
+story alongside a static reference map of carbohydrate and fat oxidation. The
+first story step is implemented; the remaining steps are planned in `PLAN.md`.
+No quantitative simulation exists yet.
 
 ## Development
 
-The first prototype uses plain HTML, CSS, and inline SVG, with no build system or external dependencies. The model structure remains undecided. Start with the smallest understandable interactive example before committing to a detailed simulation framework.
+The first prototype uses plain HTML, CSS, and SVG with a small vanilla JavaScript
+file, no build system, and no external dependencies. The model structure remains
+undecided. Start with the smallest understandable interactive example before
+committing to a detailed simulation framework.

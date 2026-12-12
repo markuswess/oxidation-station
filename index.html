@@ -5,73 +5,98 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A simple visual guide to carbohydrate and fat oxidation during endurance exercise.">
     <title>Oxidation Station — How fuel reaches ATP</title>
-    <style>
-      :root {
-        color-scheme: light;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #17212b;
-        background: #f5f7f8;
-        font-synthesis: none;
-        text-rendering: optimizeLegibility;
-        --ink: #17212b;
-        --muted: #52616b;
-        --line: #566875;
-        --blue: #dceefa;
-        --orange: #fff0d9;
-        --green: #e2f2e7;
-        --purple: #eee8f8;
-      }
-
-      * { box-sizing: border-box; }
-      body { margin: 0; }
-      main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px; }
-      h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.04em; }
-      h2 { margin: 0 0 12px; font-size: 1.3rem; }
-      p { line-height: 1.6; }
-      .intro { max-width: 760px; margin: 12px 0 28px; color: var(--muted); font-size: 1.08rem; }
-      .diagram-panel, .note { border: 1px solid #d5dde1; border-radius: 14px; background: white; }
-      .diagram-panel { padding: 14px; }
-      .diagram-scroll { overflow-x: auto; }
-      svg { display: block; width: 100%; min-width: 850px; height: auto; }
-      .mitochondrion { fill: #f7f4fb; stroke: #b7a8cf; stroke-width: 2; stroke-dasharray: 8 6; }
-      .compartment-label { fill: #62527c; font-size: 16px; font-weight: 700; }
-      .node rect { stroke: #71818b; stroke-width: 1.5; rx: 13; }
-      .node text { fill: var(--ink); text-anchor: middle; font-size: 17px; font-weight: 650; }
-      .node .small { font-size: 13px; font-weight: 450; }
-      .fuel rect { fill: var(--orange); }
-      .glycolysis rect, .pyruvate rect { fill: var(--blue); }
-      .mito-node rect { fill: var(--purple); }
-      .energy rect { fill: var(--green); }
-      .arrow { fill: none; stroke: var(--line); stroke-width: 2.5; marker-end: url(#arrow); }
-      .arrow-label { fill: var(--muted); font-size: 13px; }
-      .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 14px 4px 2px; color: var(--muted); font-size: .9rem; }
-      .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border: 1px solid #71818b; border-radius: 3px; vertical-align: -1px; }
-      .legend .fuel-key::before { background: var(--orange); }
-      .legend .path-key::before { background: var(--blue); }
-      .legend .mito-key::before { background: var(--purple); }
-      .legend .energy-key::before { background: var(--green); }
-      .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 20px; }
-      .note { padding: 18px 20px; }
-      .note h2 { font-size: 1.05rem; }
-      .note p { margin: 0; color: var(--muted); }
-      .caution { margin-top: 20px; padding: 14px 18px; border-left: 4px solid #bc812c; background: #fff8eb; color: #55452d; }
-      .caution p { margin: 0; }
-      footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
-      @media (max-width: 600px) {
-        main { width: min(100% - 20px, 1120px); padding-top: 30px; }
-        .diagram-panel { padding: 8px; }
-      }
-    </style>
+    <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <main>
       <header>
         <h1>How fuel reaches ATP</h1>
-        <p class="intro">Carbohydrate and fat enter different pathways, but both can supply acetyl-CoA and electron carriers to mitochondrial energy metabolism. This first view maps the main connections.</p>
+        <p class="intro">Muscles run on ATP, and they remake it continuously from carbohydrate, fat, and oxygen. Start with the simple story, then follow the detail through the full pathway map below it.</p>
       </header>
 
+      <section class="story-panel" aria-labelledby="story-heading">
+        <div class="story-head">
+          <h2 id="story-heading">The energy-flow story</h2>
+          <p class="story-step" id="story-step">The loop</p>
+        </div>
+        <div class="diagram-scroll">
+          <svg id="scene" class="scene" viewBox="0 140 1000 230" role="img" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
+            <desc id="scene-desc">Carbohydrate and fat flow into a converter box that makes ATP. ATP travels to a running stick figure. For now the converter is a black box and oxygen is not shown.</desc>
+
+            <g data-min-step="0">
+              <g>
+                <rect class="box fuel-box" x="30" y="150" width="170" height="70" rx="12"></rect>
+                <text class="box-title" x="115" y="181">Carbohydrate</text>
+                <text class="box-sub" x="115" y="201">glucose</text>
+              </g>
+              <g>
+                <rect class="box fuel-box" x="30" y="250" width="170" height="70" rx="12"></rect>
+                <text class="box-title" x="115" y="281">Fat</text>
+                <text class="box-sub" x="115" y="301">fatty acids</text>
+              </g>
+
+              <path class="flow" id="flow-carb" d="M 200 185 C 270 185 330 215 400 228"></path>
+              <path class="flow" id="flow-fat" d="M 200 285 C 270 285 330 288 400 286"></path>
+
+              <g>
+                <rect class="box converter-box" x="400" y="195" width="200" height="120" rx="16"></rect>
+                <text class="box-title" x="500" y="245">Energy converter</text>
+                <text class="box-sub" x="500" y="267">makes ATP</text>
+              </g>
+
+              <path class="atp-path" id="atp-path" d="M 600 255 C 650 255 690 248 735 255"></path>
+              <g id="atp-dots"></g>
+              <text class="scene-label" x="667" y="232">ATP</text>
+
+              <line class="ground" x1="610" y1="340" x2="960" y2="340"></line>
+
+              <g id="runner">
+                <g id="bob">
+                  <g id="arm-a">
+                    <line class="body" x1="764" y1="204" x2="764" y2="230"></line>
+                    <g id="arm-a-lower">
+                      <line class="body" x1="764" y1="230" x2="764" y2="256"></line>
+                    </g>
+                  </g>
+                  <g id="leg-a">
+                    <line class="body" x1="760" y1="258" x2="760" y2="298"></line>
+                    <g id="leg-a-lower">
+                      <line class="body" x1="760" y1="298" x2="760" y2="338"></line>
+                    </g>
+                  </g>
+                  <line class="body" x1="760" y1="258" x2="766" y2="202"></line>
+                  <circle class="head" cx="770" cy="184" r="13"></circle>
+                  <g id="leg-b">
+                    <line class="body" x1="760" y1="258" x2="760" y2="298"></line>
+                    <g id="leg-b-lower">
+                      <line class="body" x1="760" y1="298" x2="760" y2="338"></line>
+                    </g>
+                  </g>
+                  <g id="arm-b">
+                    <line class="body" x1="764" y1="204" x2="764" y2="230"></line>
+                    <g id="arm-b-lower">
+                      <line class="body" x1="764" y1="230" x2="764" y2="256"></line>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <p class="story-caption" id="story-caption" aria-live="polite"></p>
+        <p class="story-note" id="story-note"></p>
+        <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
+        <div class="story-controls">
+          <button type="button" id="story-prev">Previous</button>
+          <button type="button" id="story-next">Next</button>
+          <button type="button" id="story-pause">Pause</button>
+        </div>
+      </section>
+
       <section class="diagram-panel" aria-labelledby="pathway-heading">
-        <h2 id="pathway-heading">A simplified pathway map</h2>
+        <h2 id="pathway-heading">The full pathway map</h2>
+        <p class="intro">The detailed reference view. The animated story will build up to this map step by step.</p>
         <div class="diagram-scroll" role="region" aria-label="Scrollable metabolic pathway diagram" tabindex="0">
           <svg viewBox="0 0 1100 650" role="img" aria-labelledby="svg-title svg-description">
             <title id="svg-title">Pathways from carbohydrate and fat to ATP</title>
@@ -195,10 +220,11 @@
       </section>
 
       <aside class="caution" aria-label="Model limitation">
-        <p><strong>Scope:</strong> This is a pathway illustration, not a quantitative model. It omits reaction details, regulation, transport constraints, and relative pathway rates; arrow sizes do not represent flux.</p>
+        <p><strong>Scope:</strong> This is a pathway illustration, not a quantitative model. It omits reaction details, regulation, transport constraints, and relative pathway rates; arrow sizes and animation speed do not represent flux.</p>
       </aside>
 
       <footer>Oxidation Station · First browser-based pathway prototype</footer>
     </main>
+    <script src="app.js" defer></script>
   </body>
 </html>
