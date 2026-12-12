@@ -32,6 +32,27 @@ p { line-height: 1.6; }
 .story-step { margin: 0; color: var(--muted); font-size: .88rem; letter-spacing: .02em; }
 .story-caption { margin: 12px 2px 0; min-height: 3.4em; }
 .story-note { margin: 6px 2px 0; color: var(--muted); font-size: .86rem; }
+.story-model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e3e9ec;
+}
+.pace-control { display: flex; align-items: center; gap: 10px; flex: 1 1 340px; }
+.pace-control label { font-weight: 600; font-size: .95rem; }
+.pace-control input[type="range"] { flex: 1; min-width: 140px; accent-color: #3b7ea1; }
+.pace-value { flex: 0 0 auto; color: var(--muted); font-size: .85rem; }
+.fuel-mix { flex: 1 1 260px; }
+.mix-bar { display: flex; height: 12px; border: 1px solid #d5dde1; border-radius: 6px; overflow: hidden; background: #fff; }
+.mix-carb { background: #3b7ea1; transition: width .25s ease; }
+.mix-fat { background: #e0a45a; transition: width .25s ease; }
+.mix-summary { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+.mix-key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.mix-key-carb { background: #3b7ea1; }
+.mix-key-fat { background: #e0a45a; }
 .story-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .story-controls button {
   font: inherit;
@@ -97,4 +118,5 @@ footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene [data-min-step] { transition: none; }
+  .mix-carb, .mix-fat { transition: none; }
 }

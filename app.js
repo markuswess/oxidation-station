@@ -3,7 +3,8 @@
 
   // Duration of one full animation cycle. All motion is derived from a single
   // phase value, so pausing, reduced motion, and later stepping stay simple.
-  const LOOP_MS = 2400;
+  const BASE_LOOP_MS = 1400;
+  const MIN_LOOP_MS = 800;
   const ATP_DOTS = 7;
 
   // The story is data-driven; later increments add steps here and mark scene
@@ -25,13 +26,20 @@
   const nextBtn = document.getElementById('story-next');
   const pauseBtn = document.getElementById('story-pause');
 
+  const paceInput = document.getElementById('pace');
+  const paceValue = document.getElementById('pace-value');
+  const mixCarb = document.getElementById('mix-carb');
+  const mixFat = document.getElementById('mix-fat');
+  const carbShareEl = document.getElementById('carb-share');
+  const fatShareEl = document.getElementById('fat-share');
+
   const atpPath = document.getElementById('atp-path');
   const atpDots = document.getElementById('atp-dots');
   const bob = document.getElementById('bob');
-  const flows = [
-    document.getElementById('flow-carb'),
-    document.getElementById('flow-fat'),
-  ];
+  const flows = {
+    carb: document.getElementById('flow-carb'),
+    fat: document.getElementById('flow-fat'),
+  };
 
   const legs = [
     { hip: document.getElementById('leg-a'), knee: document.getElementById('leg-a-lower'), offset: 0 },
@@ -56,12 +64,49 @@
   const state = {
     step: 0,
     phase: 0,
+    pace: 0.5,
     playing: false,
     reduced: false,
     lastFrame: 0,
   };
 
   let frameId = 0;
+
+  // Illustrative proportion of ATP from carbohydrate, from 0 (easy) to 1
+  // (maximal pace). Fat supplies the rest. This is a toy curve: it ignores
+  // training status, fuel availability, and absolute fat oxidation, which
+  // peaks at moderate intensity rather than declining monotonically.
+  function carbShare(pace) {
+    const t = Math.min(1, Math.max(0, (pace - 0.3) / 0.7));
+    const smooth = t * t * (3 - 2 * t);
+    return 0.32 + 0.63 * smooth;
+  }
+
+  function loopMs() {
+    return BASE_LOOP_MS + (MIN_LOOP_MS - BASE_LOOP_MS) * state.pace;
+  }
+
+  function updatePace() {
+    const pace = Number(paceInput.value) / 100;
+    state.pace = pace;
+
+    const carb = carbShare(pace);
+    const carbPct = Math.round(carb * 100);
+    const fatPct = 100 - carbPct;
+
+    paceValue.textContent = `${Math.round(pace * 100)}% of max`;
+    mixCarb.style.width = `${carbPct}%`;
+    mixFat.style.width = `${fatPct}%`;
+    carbShareEl.textContent = `${carbPct}%`;
+    fatShareEl.textContent = `${fatPct}%`;
+    paceInput.setAttribute(
+      'aria-valuetext',
+      `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat`,
+    );
+
+    flows.carb.style.strokeWidth = (1.5 + 2.5 * carb).toFixed(2);
+    flows.fat.style.strokeWidth = (1.5 + 2.5 * (1 - carb)).toFixed(2);
+  }
 
   function render(phase) {
     const theta = phase * Math.PI * 2;
@@ -97,7 +142,7 @@
       dot.style.opacity = Math.min(fadeIn, fadeOut).toFixed(2);
     });
 
-    for (const flow of flows) {
+    for (const flow of Object.values(flows)) {
       flow.style.strokeDashoffset = (-(phase * 48)).toFixed(1);
     }
   }
@@ -106,7 +151,7 @@
     if (!state.lastFrame) state.lastFrame = now;
     const delta = Math.min(now - state.lastFrame, 100);
     state.lastFrame = now;
-    state.phase = (state.phase + delta / LOOP_MS) % 1;
+    state.phase = (state.phase + delta / loopMs()) % 1;
     render(state.phase);
     frameId = requestAnimationFrame(frame);
   }
@@ -173,6 +218,7 @@
   prevBtn.addEventListener('click', () => setStep(state.step - 1));
   nextBtn.addEventListener('click', () => setStep(state.step + 1));
   pauseBtn.addEventListener('click', () => setPlaying(!state.playing));
+  paceInput.addEventListener('input', updatePace);
 
   document.addEventListener('keydown', (event) => {
     if (event.target.closest('input, textarea, select, button')) return;
@@ -193,6 +239,7 @@
   reduceQuery.addEventListener('change', applyMotionPreference);
 
   setStep(0);
+  updatePace();
   render(state.phase);
   applyMotionPreference();
 })();

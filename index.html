@@ -86,6 +86,21 @@
         </div>
         <p class="story-caption" id="story-caption" aria-live="polite"></p>
         <p class="story-note" id="story-note"></p>
+        <div class="story-model">
+          <div class="pace-control">
+            <label for="pace">Pace</label>
+            <input type="range" id="pace" min="0" max="100" step="1" value="50" aria-describedby="mix-note">
+            <output class="pace-value" id="pace-value" for="pace">50% of max</output>
+          </div>
+          <div class="fuel-mix">
+            <div class="mix-bar" aria-hidden="true">
+              <span class="mix-carb" id="mix-carb" style="width: 45%"></span>
+              <span class="mix-fat" id="mix-fat" style="width: 55%"></span>
+            </div>
+            <p class="mix-summary" id="mix-summary"><span class="mix-key mix-key-carb" aria-hidden="true"></span>Carbs <span id="carb-share">45%</span> · <span class="mix-key mix-key-fat" aria-hidden="true"></span>Fat <span id="fat-share">55%</span></p>
+          </div>
+        </div>
+        <p class="story-note" id="mix-note">Toy model: the pace slider changes stride speed and an illustrative carb–fat split. It is not a measurement or a personal prediction.</p>
         <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
         <div class="story-controls">
           <button type="button" id="story-prev">Previous</button>

@@ -1,6 +1,7 @@
 # Oxidation Station — v1 implementation plan
 
-Status: agreed 2026-12-12. No implementation started.
+Status: agreed 2026-12-12. Increment 1 and the pace control are implemented; the
+remaining increments are pending.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the
@@ -32,6 +33,10 @@ than contradicting it.
    cheap to animate.
 5. **Files split** into `index.html`, `styles.css`, `app.js` (classic script, no
    modules, no build). Still opens directly from `file://` and works on Pages.
+6. **A pace control was added early (increment 1b).** A slider from 0 to 100% of
+   maximum pace changes stride speed and an illustrative carbohydrate/fat split,
+   shown as a bar. This front-loads part of step 6; the curve and disclaimers are
+   provisional and step 6 later expands the model.
 
 ## Story arc
 
@@ -47,7 +52,7 @@ map.
 | 3 | Carbs | Glucose → pyruvate (cytosol) with a little ATP; pyruvate enters the mitochondrion | Carbs are fast: some ATP without oxygen, much more with it |
 | 4 | Fat | Fatty acids escorted in and chopped into two-carbon pieces | Fat is energy-dense but oxygen-hungry and slower to ramp |
 | 5 | Shared furnace | Carb and fat arrows merge on the same cycle → carriers → chain → ATP | Both fuels pour into the same machinery |
-| 6 | The mix | Proportion of carbs vs fat, explicitly labelled a toy model | Which fuel dominates depends on intensity, training, and availability; it is modelled, not measured |
+| 6 | The mix | Refined carb/fat proportion, expanding the pace control, explicitly labelled a toy model | Which fuel dominates depends on intensity, training, and availability; it is modelled, not measured |
 
 Steps 0–5 are pathway illustration. Only step 6 is a model, and it must say so
 on screen.
@@ -91,6 +96,21 @@ Each increment ends in a working, committed state.
 
 Done when: the page animates, pauses, respects reduced motion, and step 0 is
 readable on its own.
+
+### Increment 1b — pace and fuel mix (implemented)
+
+- Add a pace slider from easy to maximal.
+- Speed up the stride and the ATP flow as pace rises.
+- Show an illustrative carbohydrate/fat share, with the disclaimer that this is
+  a toy curve, not a measurement or prediction.
+
+The curve is monotonic: carbohydrate share rises from roughly one third at rest
+to almost all at maximal pace. It deliberately ignores training status and fuel
+availability, and it does not show that absolute fat oxidation peaks at
+moderate intensity. Step 6 should revisit those points.
+
+Done when: moving the slider changes stride speed and the mix bar, and the model
+is clearly labelled as illustrative.
 
 ### Increment 2 — the converter and oxygen (steps 1–2)
 
