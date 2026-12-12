@@ -13,7 +13,7 @@
     {
       title: 'The loop',
       caption: 'Muscles run on ATP, and they spend it within seconds. To keep running, ATP has to be remade continuously from the fuel you eat.',
-      note: 'Simplified for now: the converter is a black box, and oxygen is not shown yet.',
+      note: 'Simplified for now: the converter is a black box, and the oxygen route appears later.',
       desc: 'Carbohydrate and fat flow into a converter box that makes ATP. ATP travels to a running stick figure. For now the converter is a black box and oxygen is not shown.',
     },
     {
@@ -48,7 +48,7 @@
     },
     {
       title: 'The mix',
-      caption: 'Which fuel supplies more ATP depends on pace, training, and what is available. At higher pace, carbohydrate supplies a larger share. The bar below shows the mix for the current pace.',
+      caption: 'Which fuel supplies more ATP depends on pace, training, oxygen, and what is available. At higher pace or lower oxygen, carbohydrate supplies a larger share. The bars below show the mix for the current settings.',
       note: "Illustrative, not a measurement: fat's share falls as pace rises, but absolute fat oxidation peaks at moderate intensity. Training and diet shift the curve.",
       desc: 'The story ends with both fuels feeding the same mitochondrial machinery. A pace slider below changes the carbohydrate and fat shares, which are illustrative rather than measured.',
     },
@@ -71,10 +71,15 @@
 
   const paceInput = document.getElementById('pace');
   const paceValue = document.getElementById('pace-value');
+  const oxygenInput = document.getElementById('oxygen');
+  const oxygenValue = document.getElementById('oxygen-value');
   const mixCarb = document.getElementById('mix-carb');
   const mixFat = document.getElementById('mix-fat');
   const carbShareEl = document.getElementById('carb-share');
   const fatShareEl = document.getElementById('fat-share');
+  const anaerobicFill = document.getElementById('anaerobic-fill');
+  const anaerobicSummary = document.getElementById('anaerobic-summary');
+  const o2Flows = document.querySelectorAll('.o2-flow');
 
   const atpPath = document.getElementById('atp-path');
   const atpDots = document.getElementById('atp-dots');
@@ -119,6 +124,7 @@
     step: 0,
     phase: 0,
     pace: 0.5,
+    oxygen: 1,
     playing: false,
     reduced: false,
     lastFrame: 0,
@@ -140,26 +146,58 @@
     return BASE_LOOP_MS + (MIN_LOOP_MS - BASE_LOOP_MS) * state.pace;
   }
 
-  function updatePace() {
-    const pace = Number(paceInput.value) / 100;
-    state.pace = pace;
+  // Anaerobic/glycolytic ATP is assumed to come entirely from carbohydrate.
+  // Oxygen supply is expressed relative to ATP demand: any deficit is covered
+  // by glycolysis until demand is met. This is a toy, not a physiological model.
+  function fuelSplit(pace, oxygen) {
+    if (pace <= 0) return { carb: carbShare(0), oxygenLimited: 0 };
+    const aerobic = Math.min(pace, oxygen);
+    const deficit = pace - aerobic;
+    const carb = (deficit + aerobic * carbShare(aerobic)) / pace;
+    return {
+      carb: Math.min(1, Math.max(0, carb)),
+      oxygenLimited: deficit / pace,
+    };
+  }
 
-    const carb = carbShare(pace);
+  function updateModel() {
+    const pace = Number(paceInput.value) / 100;
+    const oxygen = Number(oxygenInput.value) / 100;
+    state.pace = pace;
+    state.oxygen = oxygen;
+
+    const { carb, oxygenLimited } = fuelSplit(pace, oxygen);
     const carbPct = Math.round(carb * 100);
     const fatPct = 100 - carbPct;
+    const limitedPct = Math.round(oxygenLimited * 100);
 
     paceValue.textContent = `${Math.round(pace * 100)}% of max`;
+    oxygenValue.textContent = `${Math.round(oxygen * 100)}% of demand`;
     mixCarb.style.width = `${carbPct}%`;
     mixFat.style.width = `${fatPct}%`;
     carbShareEl.textContent = `${carbPct}%`;
     fatShareEl.textContent = `${fatPct}%`;
+    anaerobicFill.style.transform = `scaleX(${oxygenLimited.toFixed(2)})`;
+    anaerobicSummary.textContent = `Oxygen-limited ${limitedPct}%`;
+
     paceInput.setAttribute(
       'aria-valuetext',
       `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat`,
     );
+    oxygenInput.setAttribute(
+      'aria-valuetext',
+      `${Math.round(oxygen * 100)} percent of demand, ${limitedPct} percent of ATP oxygen-limited`,
+    );
 
     flows.carb.style.strokeWidth = (1.5 + 2.5 * carb).toFixed(2);
     flows.fat.style.strokeWidth = (1.5 + 2.5 * (1 - carb)).toFixed(2);
+
+    const o2Width = (1 + 1.4 * oxygen).toFixed(2);
+    const o2Opacity = (0.3 + 0.7 * oxygen).toFixed(2);
+    o2Flows.forEach((path) => {
+      path.style.strokeWidth = o2Width;
+      path.style.opacity = o2Opacity;
+    });
   }
 
   function render(phase) {
@@ -282,7 +320,8 @@
   prevBtn.addEventListener('click', () => setStep(state.step - 1));
   nextBtn.addEventListener('click', () => setStep(state.step + 1));
   pauseBtn.addEventListener('click', () => setPlaying(!state.playing));
-  paceInput.addEventListener('input', updatePace);
+  paceInput.addEventListener('input', updateModel);
+  oxygenInput.addEventListener('input', updateModel);
 
   document.addEventListener('keydown', (event) => {
     if (event.target.closest('input, textarea, select, button')) return;
@@ -303,7 +342,7 @@
   reduceQuery.addEventListener('change', applyMotionPreference);
 
   setStep(0);
-  updatePace();
+  updateModel();
   render(state.phase);
   applyMotionPreference();
 })();

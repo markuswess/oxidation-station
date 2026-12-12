@@ -56,12 +56,12 @@
                 <text class="box-sub" x="500" y="267">makes ATP</text>
               </g>
 
-              <g data-min-step="1">
+              <g class="is-hidden" aria-hidden="true" data-min-step="1">
                 <rect class="mito-blob" x="400" y="185" width="200" height="140" rx="48"></rect>
                 <text class="mito-title" x="500" y="207">Mitochondrion</text>
               </g>
 
-              <g data-min-step="2">
+              <g class="is-hidden" aria-hidden="true" data-min-step="2">
                 <line class="carrier-track" x1="460" y1="252" x2="544" y2="252" marker-end="url(#carrier-arrow)"></line>
                 <g id="carrier-dots"></g>
                 <text class="carrier-label" x="502" y="240">electron carriers</text>
@@ -71,7 +71,7 @@
                 <text class="o2-label" x="556" y="358">H₂O</text>
               </g>
 
-              <g data-min-step="3">
+              <g class="is-hidden" aria-hidden="true" data-min-step="3">
                 <g>
                   <rect class="pathway-pill" x="212" y="172" width="88" height="32" rx="9"></rect>
                   <text class="pill-title" x="256" y="192">Glycolysis</text>
@@ -84,12 +84,12 @@
                 <text class="local-atp-label" x="230" y="225">a little ATP</text>
               </g>
 
-              <g data-min-step="4">
+              <g class="is-hidden" aria-hidden="true" data-min-step="4">
                 <rect class="pathway-pill" x="406" y="272" width="110" height="32" rx="9"></rect>
                 <text class="pill-title" x="461" y="293">Beta oxidation</text>
               </g>
 
-              <g data-min-step="5">
+              <g class="is-hidden" aria-hidden="true" data-min-step="5">
                 <circle class="tca-loop" cx="440" cy="228" r="15"></circle>
                 <text class="tca-label" x="440" y="231">TCA</text>
                 <path class="merge-arrow" d="M 400 228 H 422" marker-end="url(#merge-arrow)"></path>
@@ -97,7 +97,7 @@
                 <path class="merge-arrow" d="M 453 234 L 460 249" marker-end="url(#merge-arrow)"></path>
               </g>
 
-              <g data-min-step="7">
+              <g class="is-hidden" aria-hidden="true" data-min-step="7">
                 <text class="yield-label" x="115" y="240">≈30 ATP per glucose</text>
                 <text class="yield-label" x="115" y="338">≈106 ATP per fatty acid</text>
               </g>
@@ -144,20 +144,29 @@
         <p class="story-caption" id="story-caption" aria-live="polite"></p>
         <p class="story-note" id="story-note"></p>
         <div class="story-model">
-          <div class="pace-control">
-            <label for="pace">Pace</label>
-            <input type="range" id="pace" min="0" max="100" step="1" value="50" aria-describedby="mix-note">
-            <output class="pace-value" id="pace-value" for="pace">50% of max</output>
+          <div class="model-sliders">
+            <div class="slider-row">
+              <label for="pace">Pace</label>
+              <input type="range" id="pace" min="0" max="100" step="1" value="50" aria-describedby="mix-note">
+              <output class="slider-value" id="pace-value" for="pace">50% of max</output>
+            </div>
+            <div class="slider-row">
+              <label for="oxygen">Oxygen</label>
+              <input class="oxygen-slider" type="range" id="oxygen" min="0" max="100" step="1" value="100" aria-describedby="mix-note">
+              <output class="slider-value" id="oxygen-value" for="oxygen">100% of demand</output>
+            </div>
           </div>
           <div class="fuel-mix">
             <div class="mix-bar" aria-hidden="true">
-              <span class="mix-carb" id="mix-carb" style="width: 45%"></span>
-              <span class="mix-fat" id="mix-fat" style="width: 55%"></span>
+              <span class="mix-carb" id="mix-carb" style="width: 44%"></span>
+              <span class="mix-fat" id="mix-fat" style="width: 56%"></span>
             </div>
-            <p class="mix-summary" id="mix-summary"><span class="mix-key mix-key-carb" aria-hidden="true"></span>Carbs <span id="carb-share">45%</span> · <span class="mix-key mix-key-fat" aria-hidden="true"></span>Fat <span id="fat-share">55%</span></p>
+            <p class="mix-summary" id="mix-summary"><span class="mix-key mix-key-carb" aria-hidden="true"></span>Carbs <span id="carb-share">44%</span> · <span class="mix-key mix-key-fat" aria-hidden="true"></span>Fat <span id="fat-share">56%</span></p>
+            <div class="anaerobic-bar" aria-hidden="true"><span class="anaerobic-fill" id="anaerobic-fill"></span></div>
+            <p class="mix-summary" id="anaerobic-summary">Oxygen-limited 0%</p>
           </div>
         </div>
-        <p class="story-note" id="mix-note">Toy model: the pace slider changes stride speed and an illustrative carb–fat split. It is not a measurement or a personal prediction.</p>
+        <p class="story-note" id="mix-note">Toy model: pace sets stride speed and the carb–fat split. Lower oxygen shifts ATP production toward carbohydrate; that oxygen-limited part is included in the carbohydrate share. Illustrative, not a measurement.</p>
         <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
         <div class="story-controls">
           <button type="button" id="story-prev">Previous</button>
@@ -169,7 +178,7 @@
 
       <section class="limits" aria-labelledby="limits-heading">
         <h2 id="limits-heading">What limits each route</h2>
-        <p class="limits-intro">Speed and yield pull in opposite directions.</p>
+        <p class="limits-intro">Speed and yield pull in opposite directions. Oxygen is the shared constraint: when supply falls short, more ATP must come from carbohydrate.</p>
         <div class="limit-grid">
           <article class="limit-card">
             <h3>Carbohydrate</h3>

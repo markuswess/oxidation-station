@@ -8,7 +8,7 @@
 - [x] Add pause support and respect reduced-motion preferences.
 - [x] Add fat oxidation as a second animated fuel route after the carbohydrate flow is clear.
 - [ ] Add concise explanations for glycolysis, pyruvate, lactate, beta oxidation, the TCA cycle, and oxidative phosphorylation.
-- [ ] Add controls for oxygen availability and carbohydrate/fat availability (an illustrative pace control already drives the carb–fat split).
+- [ ] Add a control for carbohydrate/fat availability (pace and oxygen sliders already drive the illustrative mix).
 - [ ] Show how the toy model's stated assumptions shift relative fuel contribution and bottlenecks, without claiming individual physiological prediction.
 - [ ] Explore how to include the central-governor concept as a clearly labelled hypothesis or interpretive layer, distinct from established metabolic pathways, with references and limitations.
 - [ ] Add references and an assumptions/limitations section.

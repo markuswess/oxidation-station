@@ -1,6 +1,6 @@
 # Oxidation Station — v1 implementation plan
 
-Status: agreed 2026-12-12. All increments (1, 1b, 2, 3, 4, 5) are implemented.
+Status: agreed 2026-12-12. All increments (1, 1b, 2, 3, 4, 5, 6) are implemented.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the
@@ -36,6 +36,10 @@ than contradicting it.
    maximum pace changes stride speed and an illustrative carbohydrate/fat split,
    shown as a bar. This front-loads part of step 6; the curve and disclaimers are
    provisional and step 6 later expands the model.
+7. **An oxygen-supply control was added after the initial plan.** A slider from 0
+   to 100% of demand: when supply falls short, the deficit is assumed to be met by
+   carbohydrate/glycolytic ATP. This shifts the mix and fills an "oxygen-limited"
+   bar. It is a toy, not a measured anaerobic contribution.
 
 ## Story arc
 
@@ -148,12 +152,24 @@ frames the mix as a model, and the reference map is one click away.
 Done when: the rate/yield trade-off is visible, and every number is labelled as
 approximate and illustrative.
 
+### Increment 6 — oxygen supply (implemented)
+
+- Add an oxygen slider relative to ATP demand.
+- When supply falls short, shift the mix toward carbohydrate and show the
+  oxygen-limited share of ATP.
+- Fade the oxygen and water arrows with supply.
+
+Done when: changing oxygen visibly shifts the mix and the limitation bar, and
+the model is labelled as illustrative.
+
 ## Scientific guardrails
 
 - Animation speed is a labelled qualitative cue for relative pathway rate, not a
   measured flux. The carbohydrate route is drawn faster than the fat route.
 - ATP yields are approximate textbook values and appear only in the labelled
   comparison and final step (about 30 per glucose, 106 per 16-carbon fatty acid).
+- The oxygen slider is relative to demand, and the "oxygen-limited" bar is a toy
+  for the carbohydrate/glycolytic share; it is not a measured anaerobic rate.
 - Terms are introduced with plain glosses, e.g. "electron transport chain — a
   conveyor belt that passes electrons to oxygen".
 - The permanent scope note stays visible.
