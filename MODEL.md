@@ -1,7 +1,7 @@
 # Oxidation Station — model specification
 
-Status: stage 1 implemented, 2026-12-13. The layered `model` object and
-`derive()` are in place; later stages add stores, physiology, and control.
+Status: stages 1–2 implemented, 2026-12-13. The layered `model` object,
+`derive()`, and store controls are in place; physiology and control follow.
 
 ## 1. Purpose
 
@@ -157,6 +157,9 @@ anaerobic ATP       = demand − aerobic ATP
 glycogen use        = k_glycogen × carb share × demand × dt
 reserve use         = k_reserve × anaerobic ATP × dt
 
+glycogen store      = nominal × glycogen availability
+fat share           = min(base fat share, fat availability)
+
 fatigue             = clamp(w1 × anaerobic share
                           + w2 × (1 − glycogen)
                           + w3 × (1 − anaerobic reserve), 0, 1)
@@ -302,7 +305,8 @@ The controlled mode carries a visible "hypothesis" badge.
 1. **Structural refactor (implemented).** A single `model` object and a `derive()`
    function; the existing pace, oxygen, mix, and duration values are moved into
    it. No visual change.
-2. **Stores.** Expose glycogen and fat; glycogen drives the duration estimate.
+2. **Stores (implemented).** Expose glycogen and fat; glycogen scales the
+   duration estimate and fat availability caps the fat share.
 3. **Physiology chain.** Add heart rate, stroke volume, cardiac output, and O₂
    delivery, with the direct override retained.
 4. **Control modes.** Add the dynamic run loop, Start/Reset, crash/finish, and

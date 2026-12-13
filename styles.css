@@ -47,6 +47,11 @@ p { line-height: 1.6; }
 .slider-row input[type="range"] { flex: 1; min-width: 120px; accent-color: #3b7ea1; }
 .slider-row input.oxygen-slider { accent-color: #4f8fb0; }
 .slider-value { flex: 0 0 auto; color: var(--muted); font-size: .85rem; min-width: 7.5em; text-align: right; }
+.advanced { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e3e9ec; }
+.advanced summary { cursor: pointer; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.advanced summary:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
+.advanced-grid { display: grid; gap: 8px; margin-top: 10px; max-width: 620px; }
+.advanced .slider-row label { width: 72px; }
 .fuel-mix { flex: 1 1 300px; }
 .mix-bar { display: flex; height: 12px; border: 1px solid #d5dde1; border-radius: 6px; overflow: hidden; background: #fff; }
 .mix-carb { background: #3b7ea1; transition: width .25s ease; }

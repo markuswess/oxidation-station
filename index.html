@@ -174,8 +174,24 @@
             <div class="sustain-bar" aria-hidden="true"><span class="sustain-fill" id="sustain-fill"></span></div>
           </div>
         </div>
+        <details class="advanced">
+          <summary>Advanced model</summary>
+          <div class="advanced-grid">
+            <div class="slider-row">
+              <label for="glycogen">Glycogen</label>
+              <input type="range" id="glycogen" min="0" max="100" step="1" value="100" aria-describedby="store-note">
+              <output class="slider-value" id="glycogen-value" for="glycogen">100%</output>
+            </div>
+            <div class="slider-row">
+              <label for="fat">Fat store</label>
+              <input type="range" id="fat" min="0" max="100" step="1" value="100" aria-describedby="store-note">
+              <output class="slider-value" id="fat-value" for="fat">100%</output>
+            </div>
+          </div>
+          <p class="story-note" id="store-note">Glycogen sets the duration estimate. Fat is not limiting at normal stores; lowering it forces more carbohydrate use.</p>
+        </details>
         <p class="story-note" id="mix-note">Toy model: pace sets stride speed and the carb–fat split. Lower oxygen shifts ATP production toward carbohydrate; that oxygen-limited part is included in the carbohydrate share. Illustrative, not a measurement.</p>
-        <p class="story-note" id="duration-note">Duration is a toy estimate from a fixed anaerobic reserve and glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>
+        <p class="story-note" id="duration-note">Duration is a toy estimate from a fixed anaerobic reserve and the current glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>
         <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
         <div class="story-controls">
           <button type="button" id="story-prev">Previous</button>

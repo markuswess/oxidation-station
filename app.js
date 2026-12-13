@@ -79,6 +79,10 @@
   const paceValue = document.getElementById('pace-value');
   const oxygenInput = document.getElementById('oxygen');
   const oxygenValue = document.getElementById('oxygen-value');
+  const glycogenInput = document.getElementById('glycogen');
+  const glycogenValue = document.getElementById('glycogen-value');
+  const fatInput = document.getElementById('fat');
+  const fatValue = document.getElementById('fat-value');
   const mixCarb = document.getElementById('mix-carb');
   const mixFat = document.getElementById('mix-fat');
   const carbShareEl = document.getElementById('carb-share');
@@ -207,13 +211,14 @@
   const ANAEROBIC_RESERVE = 1.5;
   const GLYCOGEN_STORE = 12;
 
-  function estimateDuration(pace, carb, oxygenLimited) {
+  function estimateDuration(pace, carb, oxygenLimited, glycogen) {
     const baseline = Math.max(0, pace - 0.8) * 1.25;
     const anaerobicLoad = Math.min(1, oxygenLimited + baseline);
     const anaerobicTime = anaerobicLoad > 0
       ? ANAEROBIC_RESERVE / (anaerobicLoad * Math.max(pace, 0.01))
       : Infinity;
-    const glycogenTime = GLYCOGEN_STORE / (Math.pow(pace, 2.5) * carb + 0.0001);
+    const store = GLYCOGEN_STORE * Math.min(1, Math.max(0, glycogen));
+    const glycogenTime = store / (Math.pow(pace, 2.5) * carb + 0.0001);
     return anaerobicTime < glycogenTime
       ? { minutes: anaerobicTime, limit: 'anaerobic capacity' }
       : { minutes: glycogenTime, limit: 'glycogen' };
@@ -230,14 +235,17 @@
   function derive(m) {
     const pace = Math.min(1, Math.max(0, m.task.targetSpeed));
     const oxygen = Math.min(1, Math.max(0, m.physiology.o2Override));
-    const { carb, oxygenLimited } = fuelSplit(pace, oxygen);
-    const duration = estimateDuration(pace, carb, oxygenLimited);
+    const split = fuelSplit(pace, oxygen);
+    const fatAvailable = Math.min(1, Math.max(0, m.athlete.fat));
+    const fat = Math.min(1 - split.carb, fatAvailable);
+    const carb = 1 - fat;
+    const duration = estimateDuration(pace, carb, split.oxygenLimited, m.athlete.glycogen);
     return {
       pace,
       oxygen,
       carb,
-      fat: 1 - carb,
-      oxygenLimited,
+      fat,
+      oxygenLimited: split.oxygenLimited,
       duration: {
         minutes: duration.minutes,
         limit: duration.limit,
@@ -249,6 +257,8 @@
   function updateModel() {
     model.task.targetSpeed = Number(paceInput.value) / 100;
     model.physiology.o2Override = Number(oxygenInput.value) / 100;
+    model.athlete.glycogen = Number(glycogenInput.value) / 100;
+    model.athlete.fat = Number(fatInput.value) / 100;
 
     const derived = derive(model);
     model.derived = derived;
@@ -257,9 +267,13 @@
     const carbPct = Math.round(carb * 100);
     const fatPct = 100 - carbPct;
     const limitedPct = Math.round(oxygenLimited * 100);
+    const glycogenPct = Math.round(model.athlete.glycogen * 100);
+    const fatStorePct = Math.round(model.athlete.fat * 100);
 
     paceValue.textContent = `${Math.round(pace * 100)}% of max`;
     oxygenValue.textContent = `${Math.round(oxygen * 100)}% of demand`;
+    glycogenValue.textContent = `${glycogenPct}%`;
+    fatValue.textContent = `${fatStorePct}%`;
     mixCarb.style.width = `${carbPct}%`;
     mixFat.style.width = `${fatPct}%`;
     carbShareEl.textContent = `${carbPct}%`;
@@ -284,6 +298,8 @@
       'aria-valuetext',
       `${Math.round(oxygen * 100)} percent of demand, ${limitedPct} percent of ATP oxygen-limited, sustainable for ${duration.label}`,
     );
+    glycogenInput.setAttribute('aria-valuetext', `${glycogenPct} percent of full glycogen store`);
+    fatInput.setAttribute('aria-valuetext', `${fatStorePct} percent of full fat store`);
 
     flows.carb.style.strokeWidth = (1.5 + 2.5 * carb).toFixed(2);
     flows.fat.style.strokeWidth = (1.5 + 2.5 * (1 - carb)).toFixed(2);
@@ -418,6 +434,8 @@
   pauseBtn.addEventListener('click', () => setPlaying(!state.playing));
   paceInput.addEventListener('input', updateModel);
   oxygenInput.addEventListener('input', updateModel);
+  glycogenInput.addEventListener('input', updateModel);
+  fatInput.addEventListener('input', updateModel);
 
   document.addEventListener('keydown', (event) => {
     if (event.target.closest('input, textarea, select, button')) return;
