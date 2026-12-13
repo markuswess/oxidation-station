@@ -1,0 +1,312 @@
+# Oxidation Station — model specification
+
+Status: draft for review, 2026-12-13. The current page has a simpler model; this
+document defines the structure before the refactor.
+
+## 1. Purpose
+
+This is an **instructional causal model**, not a realistic simulator. It exists
+to show how the task, the athlete's stores, oxygen transport, substrate mix, and
+pacing control interact, and to make the assumptions behind the animation
+explicit.
+
+Goals:
+
+- keep the number of parameters small enough to understand;
+- separate inputs, evolving state, and derived quantities;
+- separate established physiology from interpretive hypotheses;
+- make every unit, default, and simplification visible.
+
+Non-goals:
+
+- predicting an individual athlete's performance;
+- reproducing detailed biochemistry or fatigue mechanisms;
+- calibration to training data;
+- modelling heat, hydration, motivation, or end-spurt behaviour in v0.
+
+The project rule still applies: distinguish pathway illustration, toy model,
+physiological interpretation, and empirical prediction.
+
+## 2. Types of quantity
+
+Every quantity is one of:
+
+| Type | Meaning | Example |
+|---|---|---|
+| **input** | set by the user or environment | target speed, heart rate |
+| **state** | evolves during a simulation | glycogen, fatigue, elapsed time |
+| **derived** | computed from inputs and state | cardiac output, fuel mix |
+| **output** | headline result | time to exhaustion, finish time |
+
+Not every number should become a slider. Derived values are readouts; state
+values change over time.
+
+## 3. Layers
+
+| Layer | Contains | Role |
+|---|---|---|
+| **Task and environment** | target speed, goal distance, gradient, altitude, temperature | what the athlete is trying to do |
+| **Athlete state** | body mass, glycogen, fat, training status, haemoglobin | starting reserves and capacities |
+| **Physiology** | heart rate, stroke volume, cardiac output, O₂ content and delivery, a-vO₂ difference | oxygen transport chain |
+| **Control** | pacing mode, controller gain, actual speed | protective pacing (hypothesis) |
+| **Metabolism and output** | ATP demand, aerobic/anaerobic ATP, fuel mix, glycogen remaining, fatigue, duration | what emerges |
+
+The control layer is the only one that is explicitly interpretive. The oxygen
+transport chain and the store constraints are standard physiology; the claim
+that a controller regulates pace is a hypothesis with competing accounts.
+
+## 4. Parameters
+
+Stages refer to section 11. Stage 1 is the structural refactor that moves
+existing values into the model object; later stages add parameters.
+
+### Task and environment
+
+| Parameter | Type | Unit | Default | Stage | Meaning |
+|---|---|---|---|---|---|
+| target speed | input | % max aerobic | 50 | 1 | desired pace |
+| goal distance | input | km | 10 | 4 | finish line for the controlled run |
+| gradient | input | % | 0 | 5 | later; changes demand |
+| altitude | input | m | 0 | 5 | later; lowers inspired O₂ |
+| temperature | input | °C | 15 | 5 | later; adds a thermal signal |
+
+### Athlete state
+
+| Parameter | Type | Unit | Default | Stage | Meaning |
+|---|---|---|---|---|---|
+| body mass | input | kg | 70 | 1 | scales demand |
+| glycogen | state | % of full | 100 | 2 | nominal full store ≈ 500 g CHO |
+| fat store | state | % of full | 100 | 2 | nominal ≈ 15 kg; rarely limiting |
+| training status | input | 0–1 | 0.5 | 5 | shifts capacity and fat oxidation |
+| haemoglobin | input | g/L | 150 | 5 | later; sets O₂ content |
+
+### Physiology
+
+| Parameter | Type | Unit | Default | Stage | Meaning |
+|---|---|---|---|---|---|
+| heart rate | input | bpm | 140 | 3 | regulated in reality; an input in the toy |
+| stroke volume | input | mL | 80 | 3 | |
+| cardiac output | derived | L/min | — | 3 | HR × SV / 1000 |
+| O₂ content | input | mL/L | 200 | 3 | later from haemoglobin |
+| O₂ delivery | derived | L/min | — | 3 | cardiac output × O₂ content / 1000 |
+| a-vO₂ difference | input | mL/L | 150 | 3 | Fick principle |
+| VO₂ | derived | L/min | — | 3 | cardiac output × a-vO₂ difference / 1000 |
+| O₂ source | input | mode | override | 3 | `override` or `physiology` |
+| O₂ override | input | % of demand | 100 | 1 | the current quick-view oxygen slider |
+| O₂ supply fraction | derived | 0–1 | — | 3 | override or VO₂ / demand |
+
+### Control
+
+| Parameter | Type | Unit | Default | Stage | Meaning |
+|---|---|---|---|---|---|
+| pacing mode | input | mode | uncontrolled | 4 | `uncontrolled` or `controlled` |
+| controller gain | input | 0–1 | 0.5 | 4 | strength of the slowdown |
+| actual speed | derived | % max | — | 4 | fixed in uncontrolled mode, controller output otherwise |
+
+### Metabolism and simulation
+
+| Parameter | Type | Unit | Default | Stage | Meaning |
+|---|---|---|---|---|---|
+| ATP demand | derived | 0–1 | — | 1 | normalised from actual speed |
+| aerobic ATP | derived | 0–1 | — | 1 | limited by O₂ supply |
+| anaerobic ATP | derived | 0–1 | — | 1 | demand minus aerobic |
+| carbohydrate share | derived | % | — | 1 | existing toy curve |
+| fat share | derived | % | — | 1 | remainder |
+| glycogen remaining | state | % | 100 | 2 | depletes during a run |
+| anaerobic reserve | state | % | 100 | 4 | finite capacity above the aerobic ceiling |
+| fatigue | derived | 0–1 | — | 4 | combined signal |
+| elapsed time | state | min | 0 | 4 | accelerated simulation clock |
+| distance covered | state | km | 0 | 4 | integrates actual speed |
+| time to exhaustion | output | min | — | 1 | static estimate first, dynamic later |
+| status | output | — | running | 4 | `running`, `crashed`, `finished` |
+
+## 5. Derivation order
+
+At each simulation step:
+
+1. Read inputs.
+2. Resolve O₂ supply: the direct override or the heart-rate/stroke-volume chain.
+3. Compute ATP demand from **actual speed** (one-step lag; see below).
+4. Split demand into aerobic and anaerobic ATP.
+5. Compute the carbohydrate/fat mix.
+6. Update glycogen, the anaerobic reserve, distance, and elapsed time.
+7. Compute fatigue.
+8. Update actual speed according to the pacing mode.
+9. Check for a crash or finish.
+
+Because actual speed affects demand, which affects the fatigue that may change
+actual speed, the controller uses the previous step's speed. With a small time
+step this is invisible; it also keeps the model stable and easy to reason about.
+
+## 6. Toy equations
+
+All constants are chosen for plausible behaviour, not fitted to data.
+
+```text
+cardiac output      = heart rate × stroke volume / 1000
+O₂ content          ≈ 200 mL/L                      (later from haemoglobin)
+O₂ delivery         = cardiac output × O₂ content / 1000
+VO₂                 = cardiac output × a-vO₂ difference / 1000
+O₂ demand at 100%   ≈ 4 L/min                       (calibration constant)
+O₂ supply fraction  = min(1, VO₂ / demand)          or override / 100
+
+ATP demand          = actual speed (0–1)
+aerobic ATP         = min(demand, O₂ supply fraction)
+anaerobic ATP       = demand − aerobic ATP
+
+glycogen use        = k_glycogen × carb share × demand × dt
+reserve use         = k_reserve × anaerobic ATP × dt
+
+fatigue             = clamp(w1 × anaerobic share
+                          + w2 × (1 − glycogen)
+                          + w3 × (1 − anaerobic reserve), 0, 1)
+
+controlled speed    = target speed × (1 − controller gain × fatigue)
+```
+
+The carbohydrate share keeps the current smoothstep curve; the oxygen deficit is
+assigned to carbohydrate, as already implemented.
+
+VO₂ is the oxygen actually taken up (Fick principle); O₂ delivery is the
+convective supply and an upper bound. The supply fraction uses VO₂, not delivery,
+so oxygen extraction is part of the chain.
+
+## 7. Control modes
+
+Both modes share the same oxygen chain, stores, and fuel model. **The only
+difference is the control law**, so the comparison isolates pacing.
+
+### Uncontrolled — counterfactual
+
+- Actual speed is held at the target until a limiting reserve is empty.
+- The runner then **crashes**: movement stops and ATP output collapses.
+- This is deliberately unrealistic. Real fatigue is graded, and "hitting the
+  wall" or heat collapse is not a clean tank-empty.
+- Label: *"Counterfactual: no pacing control. Real athletes rarely fail this
+  way."*
+
+### Controlled — hypothesis
+
+- A simple feedback controller reduces actual speed as fatigue rises.
+- The runner slows gradually, demand falls, and the reserves stabilise.
+- It can finish the goal distance; if the target is not sustainable, it settles
+  at a slower pace.
+- The controller is reactive, not truly anticipatory. Label it *"Protective
+  pacing (hypothesis)"*, not "the central governor".
+- Competing accounts (psychobiological, anticipatory regulation) are noted in
+  the UI and the spec.
+
+### Presentation
+
+- An accelerated clock, initially **1 real second = 1 model minute**, with
+  Start and Reset.
+- Hard stop for the crash, with a didactic label.
+- Goal distance **10 km** by default, so the controlled run has a finish. The
+  run also ends at a 4 h cap, so a very slow settle cannot run forever.
+- Readouts: elapsed time, distance, reserves, fatigue, status.
+
+## 8. User interface
+
+### Quick view
+
+- target pace
+- oxygen override
+- pacing mode switch
+- Start / Reset
+- elapsed time and distance
+- glycogen and anaerobic-reserve bars
+- duration estimate
+
+### Advanced panel
+
+- heart rate and stroke volume
+- O₂ source (`override` / `physiology`)
+- a-vO₂ difference
+- glycogen and fat stores
+- training status
+- controller gain
+- goal distance
+
+### Readouts
+
+- cardiac output and O₂ delivery
+- ATP supply split
+- carbohydrate/fat mix
+- fatigue and limiting factor
+- status (running / crashed / finished)
+
+The controlled mode carries a visible "hypothesis" badge.
+
+## 9. Scientific framing
+
+**Established:**
+
+- fatigue is multifactorial;
+- athletes regulate pace and slow before absolute failure;
+- the oxygen transport chain and the Fick principle;
+- substrate use shifts with intensity and oxygen availability.
+
+**Model choices:**
+
+- normalised ATP demand;
+- fixed, illustrative constants;
+- a reactive feedback controller;
+- fat stores treated as effectively non-limiting.
+
+**Hypothesis:**
+
+- protective pacing, often discussed as the central governor;
+- competing accounts: psychobiological model, anticipatory regulation;
+- the uncontrolled crash is a counterfactual, not a claim about real failure.
+
+**Limitations:**
+
+- no heat, hydration, motivation, or end-spurt;
+- no individual calibration;
+- the controller is not a validated model of the brain;
+- the hard stop is a teaching device.
+
+## 10. References
+
+- Brooks GA, Mercier J. Balance of carbohydrate and lipid utilization during
+  exercise: the "crossover" concept. *J Appl Physiol.* 1994.
+- van Loon LJC, Greenhaff PL, Constantin-Teodosiu D, Saris WHM, Wagenmakers AJM.
+  The effects of increasing exercise intensity on muscle fuel utilisation in
+  humans. *J Physiol.* 2001.
+- Noakes TD. Fatigue is a brain-derived emotion that regulates the exercise
+  behavior to ensure the protection of whole body homeostasis. *Front Physiol.*
+  2012.
+- Marcora SM, Staiano W. The limit to exercise tolerance in humans: mind over
+  muscle? *Eur J Appl Physiol.* 2010.
+- Edwards AM, Polman RCJ. Pacing and awareness: brain regulation of physical
+  activity. *Sports Med.* 2013.
+- Lambert EV, St Clair Gibson A, Noakes TD. Complex systems model of fatigue.
+  *Br J Sports Med.* 2005.
+- Jones AM, Vanhatalo A, Burnley M, Morton RH, Poole DC. Critical power:
+  implications for determination of VO₂max and exercise tolerance.
+  *Med Sci Sports Exerc.* 2010.
+- Åstrand P-O, Rodahl K. *Textbook of Work Physiology.* Standard reference for
+  oxygen transport.
+
+## 11. Implementation stages
+
+1. **Structural refactor.** Introduce a single `model` object and a `derive()`
+   function; move the existing pace, oxygen, mix, and duration values into it.
+   No visual change.
+2. **Stores.** Expose glycogen and fat; glycogen drives the duration estimate.
+3. **Physiology chain.** Add heart rate, stroke volume, cardiac output, and O₂
+   delivery, with the direct override retained.
+4. **Control modes.** Add the dynamic run loop, Start/Reset, crash/finish, and
+   the controlled controller.
+5. **Environment and training.** Altitude, temperature, training status.
+
+After each stage: review, then continue.
+
+## 12. Open questions
+
+- Should training status shift the carbohydrate curve or only capacity?
+- Should heat and hydration become fatigue signals, or stay out of scope?
+- Is a simple feedback controller enough, or does the demonstration need an
+  anticipatory/goal-aware controller?
+- Should the two modes be shown side by side later?
+- Should any of the constants ever be calibrated, or remain illustrative?

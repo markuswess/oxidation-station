@@ -55,6 +55,7 @@ educational toy, not a validated physiological model.
 ## Development
 
 The first prototype uses plain HTML, CSS, and SVG with a small vanilla JavaScript
-file, no build system, and no external dependencies. The model structure remains
-undecided. Start with the smallest understandable interactive example before
-committing to a detailed simulation framework.
+file, no build system, and no external dependencies. The model structure,
+parameter layers, and planned control modes are specified in `MODEL.md`. Start
+with the smallest understandable interactive example before committing to a
+detailed simulation framework.
