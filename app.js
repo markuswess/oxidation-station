@@ -129,11 +129,42 @@
     carriers.push(dot);
   }
 
+  // The instructional model, following MODEL.md. Only the parameters wired to
+  // the current page are active; the rest document the structure for later
+  // stages and are not yet used by derive().
+  const model = {
+    task: {
+      targetSpeed: 0.5, // fraction of maximal aerobic speed
+      goalDistance: 10,
+    },
+    environment: {
+      altitude: 0,
+      temperature: 15,
+    },
+    athlete: {
+      bodyMass: 70,
+      glycogen: 1,
+      fat: 1,
+      trainingStatus: 0.5,
+    },
+    physiology: {
+      o2Source: 'override', // 'override' or 'physiology'
+      o2Override: 1, // fraction of demand
+      heartRate: 140,
+      strokeVolume: 80,
+      o2Content: 200,
+      aVo2diff: 150,
+    },
+    control: {
+      pacingMode: 'uncontrolled',
+      controllerGain: 0.5,
+    },
+    derived: {},
+  };
+
   const state = {
     step: 0,
     phase: 0,
-    pace: 0.5,
-    oxygen: 1,
     playing: false,
     reduced: false,
     lastFrame: 0,
@@ -152,7 +183,7 @@
   }
 
   function loopMs() {
-    return BASE_LOOP_MS + (MIN_LOOP_MS - BASE_LOOP_MS) * state.pace;
+    return BASE_LOOP_MS + (MIN_LOOP_MS - BASE_LOOP_MS) * model.task.targetSpeed;
   }
 
   // Anaerobic/glycolytic ATP is assumed to come entirely from carbohydrate.
@@ -194,13 +225,35 @@
     return `~${Math.round(minutes)} min`;
   }
 
-  function updateModel() {
-    const pace = Number(paceInput.value) / 100;
-    const oxygen = Number(oxygenInput.value) / 100;
-    state.pace = pace;
-    state.oxygen = oxygen;
-
+  // Single derivation path for the current model. Later stages extend this
+  // function with the cardiovascular chain, stores, and pacing control.
+  function derive(m) {
+    const pace = Math.min(1, Math.max(0, m.task.targetSpeed));
+    const oxygen = Math.min(1, Math.max(0, m.physiology.o2Override));
     const { carb, oxygenLimited } = fuelSplit(pace, oxygen);
+    const duration = estimateDuration(pace, carb, oxygenLimited);
+    return {
+      pace,
+      oxygen,
+      carb,
+      fat: 1 - carb,
+      oxygenLimited,
+      duration: {
+        minutes: duration.minutes,
+        limit: duration.limit,
+        label: formatDuration(duration.minutes),
+      },
+    };
+  }
+
+  function updateModel() {
+    model.task.targetSpeed = Number(paceInput.value) / 100;
+    model.physiology.o2Override = Number(oxygenInput.value) / 100;
+
+    const derived = derive(model);
+    model.derived = derived;
+    const { pace, oxygen, carb, oxygenLimited, duration } = derived;
+
     const carbPct = Math.round(carb * 100);
     const fatPct = 100 - carbPct;
     const limitedPct = Math.round(oxygenLimited * 100);
@@ -214,9 +267,7 @@
     anaerobicFill.style.transform = `scaleX(${oxygenLimited.toFixed(2)})`;
     anaerobicSummary.textContent = `Oxygen-limited ${limitedPct}%`;
 
-    const duration = estimateDuration(pace, carb, oxygenLimited);
-    const durationText = formatDuration(duration.minutes);
-    sustainValue.textContent = durationText;
+    sustainValue.textContent = duration.label;
     sustainLimit.textContent = `limited by ${duration.limit}`;
     const barPct = Math.min(
       100,
@@ -227,11 +278,11 @@
 
     paceInput.setAttribute(
       'aria-valuetext',
-      `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat, sustainable for ${durationText}`,
+      `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat, sustainable for ${duration.label}`,
     );
     oxygenInput.setAttribute(
       'aria-valuetext',
-      `${Math.round(oxygen * 100)} percent of demand, ${limitedPct} percent of ATP oxygen-limited, sustainable for ${durationText}`,
+      `${Math.round(oxygen * 100)} percent of demand, ${limitedPct} percent of ATP oxygen-limited, sustainable for ${duration.label}`,
     );
 
     flows.carb.style.strokeWidth = (1.5 + 2.5 * carb).toFixed(2);

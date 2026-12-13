@@ -1,7 +1,7 @@
 # Oxidation Station — model specification
 
-Status: draft for review, 2026-12-13. The current page has a simpler model; this
-document defines the structure before the refactor.
+Status: stage 1 implemented, 2026-12-13. The layered `model` object and
+`derive()` are in place; later stages add stores, physiology, and control.
 
 ## 1. Purpose
 
@@ -299,9 +299,9 @@ The controlled mode carries a visible "hypothesis" badge.
 
 ## 11. Implementation stages
 
-1. **Structural refactor.** Introduce a single `model` object and a `derive()`
-   function; move the existing pace, oxygen, mix, and duration values into it.
-   No visual change.
+1. **Structural refactor (implemented).** A single `model` object and a `derive()`
+   function; the existing pace, oxygen, mix, and duration values are moved into
+   it. No visual change.
 2. **Stores.** Expose glycogen and fat; glycogen drives the duration estimate.
 3. **Physiology chain.** Add heart rate, stroke volume, cardiac output, and O₂
    delivery, with the direct override retained.
