@@ -153,7 +153,7 @@
             <div class="slider-row">
               <label for="oxygen">Oxygen</label>
               <input class="oxygen-slider" type="range" id="oxygen" min="0" max="100" step="1" value="100" aria-describedby="mix-note">
-              <output class="slider-value" id="oxygen-value" for="oxygen">100% of demand</output>
+              <output class="slider-value" id="oxygen-value" for="oxygen">100% of max</output>
             </div>
           </div>
           <div class="fuel-mix">
@@ -176,6 +176,7 @@
         </div>
         <details class="advanced">
           <summary>Advanced model</summary>
+          <p class="advanced-subhead">Stores</p>
           <div class="advanced-grid">
             <div class="slider-row">
               <label for="glycogen">Glycogen</label>
@@ -189,6 +190,21 @@
             </div>
           </div>
           <p class="story-note" id="store-note">Glycogen sets the duration estimate. Fat is not limiting at normal stores; lowering it forces more carbohydrate use.</p>
+          <p class="advanced-subhead">Physiology</p>
+          <div class="advanced-grid">
+            <div class="slider-row">
+              <label for="heart-rate">Heart rate</label>
+              <input type="range" id="heart-rate" min="40" max="200" step="1" value="160">
+              <output class="slider-value" id="heart-rate-value" for="heart-rate">160 bpm</output>
+            </div>
+            <div class="slider-row">
+              <label for="stroke-volume">Stroke volume</label>
+              <input type="range" id="stroke-volume" min="40" max="140" step="1" value="100">
+              <output class="slider-value" id="stroke-volume-value" for="stroke-volume">100 mL</output>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="o2-source"> Derive oxygen from heart rate and stroke volume</label>
+          <p class="physio-readout" id="physio-readout">Cardiac output 16.0 L/min · O₂ delivery 3.2 L/min · VO₂ 2.4 L/min · supply 100% of demand</p>
         </details>
         <p class="story-note" id="mix-note">Toy model: pace sets stride speed and the carb–fat split. Lower oxygen shifts ATP production toward carbohydrate; that oxygen-limited part is included in the carbohydrate share. Illustrative, not a measurement.</p>
         <p class="story-note" id="duration-note">Duration is a toy estimate from a fixed anaerobic reserve and the current glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>

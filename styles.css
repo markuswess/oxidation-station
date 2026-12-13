@@ -51,7 +51,12 @@ p { line-height: 1.6; }
 .advanced summary { cursor: pointer; color: var(--muted); font-size: .9rem; font-weight: 600; }
 .advanced summary:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
 .advanced-grid { display: grid; gap: 8px; margin-top: 10px; max-width: 620px; }
-.advanced .slider-row label { width: 72px; }
+.advanced .slider-row label { width: 110px; }
+.advanced-subhead { margin: 14px 0 6px; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: .88rem; }
+.check-row input { margin-top: 3px; accent-color: #4f8fb0; }
+.physio-readout { margin: 8px 0 0; color: var(--muted); font-size: .82rem; }
+.slider-row input[type="range"]:disabled { opacity: .55; cursor: not-allowed; }
 .fuel-mix { flex: 1 1 300px; }
 .mix-bar { display: flex; height: 12px; border: 1px solid #d5dde1; border-radius: 6px; overflow: hidden; background: #fff; }
 .mix-carb { background: #3b7ea1; transition: width .25s ease; }

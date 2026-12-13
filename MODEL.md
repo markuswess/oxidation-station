@@ -1,7 +1,8 @@
 # Oxidation Station — model specification
 
-Status: stages 1–2 implemented, 2026-12-13. The layered `model` object,
-`derive()`, and store controls are in place; physiology and control follow.
+Status: stages 1–3 implemented, 2026-12-13. The layered `model` object,
+`derive()`, store controls, and cardiovascular chain are in place; control modes
+follow.
 
 ## 1. Purpose
 
@@ -84,16 +85,17 @@ existing values into the model object; later stages add parameters.
 
 | Parameter | Type | Unit | Default | Stage | Meaning |
 |---|---|---|---|---|---|
-| heart rate | input | bpm | 140 | 3 | regulated in reality; an input in the toy |
-| stroke volume | input | mL | 80 | 3 | |
+| heart rate | input | bpm | 160 | 3 | regulated in reality; an input in the toy |
+| stroke volume | input | mL | 100 | 3 | |
 | cardiac output | derived | L/min | — | 3 | HR × SV / 1000 |
 | O₂ content | input | mL/L | 200 | 3 | later from haemoglobin |
 | O₂ delivery | derived | L/min | — | 3 | cardiac output × O₂ content / 1000 |
 | a-vO₂ difference | input | mL/L | 150 | 3 | Fick principle |
 | VO₂ | derived | L/min | — | 3 | cardiac output × a-vO₂ difference / 1000 |
 | O₂ source | input | mode | override | 3 | `override` or `physiology` |
-| O₂ override | input | % of demand | 100 | 1 | the current quick-view oxygen slider |
-| O₂ supply fraction | derived | 0–1 | — | 3 | override or VO₂ / demand |
+| O₂ override | input | % of maximal demand | 100 | 1 | the quick-view oxygen slider |
+| O₂ capacity | derived | 0–1 | — | 3 | override or VO₂ / maximal demand |
+| O₂ supply fraction | derived | 0–1 | — | 3 | min(1, VO₂ / current demand) |
 
 ### Control
 
@@ -125,7 +127,8 @@ existing values into the model object; later stages add parameters.
 At each simulation step:
 
 1. Read inputs.
-2. Resolve O₂ supply: the direct override or the heart-rate/stroke-volume chain.
+2. Resolve O₂ capacity: the direct override or the heart-rate/stroke-volume
+   chain.
 3. Compute ATP demand from **actual speed** (one-step lag; see below).
 4. Split demand into aerobic and anaerobic ATP.
 5. Compute the carbohydrate/fat mix.
@@ -148,10 +151,11 @@ O₂ content          ≈ 200 mL/L                      (later from haemoglobin)
 O₂ delivery         = cardiac output × O₂ content / 1000
 VO₂                 = cardiac output × a-vO₂ difference / 1000
 O₂ demand at 100%   ≈ 4 L/min                       (calibration constant)
-O₂ supply fraction  = min(1, VO₂ / demand)          or override / 100
+O₂ capacity        = override or min(1, VO₂ / 4)
+O₂ supply fraction = min(1, VO₂ / current demand)
 
 ATP demand          = actual speed (0–1)
-aerobic ATP         = min(demand, O₂ supply fraction)
+aerobic ATP         = min(demand, O₂ capacity)
 anaerobic ATP       = demand − aerobic ATP
 
 glycogen use        = k_glycogen × carb share × demand × dt
@@ -232,11 +236,15 @@ difference is the control law**, so the comparison isolates pacing.
 
 ### Readouts
 
-- cardiac output and O₂ delivery
+- cardiac output, O₂ delivery, and supply fraction
 - ATP supply split
 - carbohydrate/fat mix
 - fatigue and limiting factor
 - status (running / crashed / finished)
+
+The oxygen slider is disabled while the physiology source is active. It then
+displays the derived capacity (% of maximal demand), while the readout shows the
+supply fraction relative to current demand.
 
 The controlled mode carries a visible "hypothesis" badge.
 
@@ -307,8 +315,8 @@ The controlled mode carries a visible "hypothesis" badge.
    it. No visual change.
 2. **Stores (implemented).** Expose glycogen and fat; glycogen scales the
    duration estimate and fat availability caps the fat share.
-3. **Physiology chain.** Add heart rate, stroke volume, cardiac output, and O₂
-   delivery, with the direct override retained.
+3. **Physiology chain (implemented).** Add heart rate, stroke volume, cardiac
+   output, and O₂ delivery, with the direct override retained.
 4. **Control modes.** Add the dynamic run loop, Start/Reset, crash/finish, and
    the controlled controller.
 5. **Environment and training.** Altitude, temperature, training status.

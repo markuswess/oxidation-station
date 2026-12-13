@@ -6,6 +6,7 @@
   const BASE_LOOP_MS = 1400;
   const MIN_LOOP_MS = 800;
   const ATP_DOTS = 7;
+  const O2_DEMAND_MAX = 4; // L/min at 100% pace, illustrative
 
   // The story is data-driven; later increments add steps here and mark scene
   // layers with data-min-step so they appear from that step onward.
@@ -83,6 +84,12 @@
   const glycogenValue = document.getElementById('glycogen-value');
   const fatInput = document.getElementById('fat');
   const fatValue = document.getElementById('fat-value');
+  const heartRateInput = document.getElementById('heart-rate');
+  const heartRateValue = document.getElementById('heart-rate-value');
+  const strokeVolumeInput = document.getElementById('stroke-volume');
+  const strokeVolumeValue = document.getElementById('stroke-volume-value');
+  const o2SourceInput = document.getElementById('o2-source');
+  const physioReadout = document.getElementById('physio-readout');
   const mixCarb = document.getElementById('mix-carb');
   const mixFat = document.getElementById('mix-fat');
   const carbShareEl = document.getElementById('carb-share');
@@ -154,8 +161,8 @@
     physiology: {
       o2Source: 'override', // 'override' or 'physiology'
       o2Override: 1, // fraction of demand
-      heartRate: 140,
-      strokeVolume: 80,
+      heartRate: 160,
+      strokeVolume: 100,
       o2Content: 200,
       aVo2diff: 150,
     },
@@ -190,9 +197,9 @@
     return BASE_LOOP_MS + (MIN_LOOP_MS - BASE_LOOP_MS) * model.task.targetSpeed;
   }
 
-  // Anaerobic/glycolytic ATP is assumed to come entirely from carbohydrate.
-  // Oxygen supply is expressed relative to ATP demand: any deficit is covered
-  // by glycolysis until demand is met. This is a toy, not a physiological model.
+  // Oxygen is the aerobic capacity as a fraction of maximal ATP demand. Any
+  // deficit is covered by glycolysis until demand is met. This is a toy, not a
+  // physiological model.
   function fuelSplit(pace, oxygen) {
     if (pace <= 0) return { carb: carbShare(0), oxygenLimited: 0 };
     const aerobic = Math.min(pace, oxygen);
@@ -234,7 +241,16 @@
   // function with the cardiovascular chain, stores, and pacing control.
   function derive(m) {
     const pace = Math.min(1, Math.max(0, m.task.targetSpeed));
-    const oxygen = Math.min(1, Math.max(0, m.physiology.o2Override));
+    const demand = Math.max(pace, 0.01) * O2_DEMAND_MAX;
+    const cardiacOutput = (m.physiology.heartRate * m.physiology.strokeVolume) / 1000;
+    const o2Delivery = (cardiacOutput * m.physiology.o2Content) / 1000;
+    const vo2 = (cardiacOutput * m.physiology.aVo2diff) / 1000;
+    const physiologySupply = Math.min(1, vo2 / demand);
+    const physiologyCapacity = Math.min(1, vo2 / O2_DEMAND_MAX);
+    const oxygen = m.physiology.o2Source === 'physiology'
+      ? physiologyCapacity
+      : Math.min(1, Math.max(0, m.physiology.o2Override));
+
     const split = fuelSplit(pace, oxygen);
     const fatAvailable = Math.min(1, Math.max(0, m.athlete.fat));
     const fat = Math.min(1 - split.carb, fatAvailable);
@@ -246,6 +262,14 @@
       carb,
       fat,
       oxygenLimited: split.oxygenLimited,
+      physiology: {
+        cardiacOutput,
+        o2Delivery,
+        vo2,
+        demand,
+        capacity: oxygen,
+        supply: physiologySupply,
+      },
       duration: {
         minutes: duration.minutes,
         limit: duration.limit,
@@ -256,13 +280,31 @@
 
   function updateModel() {
     model.task.targetSpeed = Number(paceInput.value) / 100;
-    model.physiology.o2Override = Number(oxygenInput.value) / 100;
     model.athlete.glycogen = Number(glycogenInput.value) / 100;
     model.athlete.fat = Number(fatInput.value) / 100;
+    model.physiology.heartRate = Number(heartRateInput.value);
+    model.physiology.strokeVolume = Number(strokeVolumeInput.value);
+
+    const wasPhysiology = model.physiology.o2Source === 'physiology';
+    const usePhysiology = o2SourceInput.checked;
+    model.physiology.o2Source = usePhysiology ? 'physiology' : 'override';
+    if (!usePhysiology) {
+      if (wasPhysiology) {
+        oxygenInput.value = String(Math.round(model.physiology.o2Override * 100));
+      } else {
+        model.physiology.o2Override = Number(oxygenInput.value) / 100;
+      }
+    }
 
     const derived = derive(model);
     model.derived = derived;
+    if (usePhysiology) {
+      oxygenInput.value = String(Math.round(derived.oxygen * 100));
+    }
+    oxygenInput.disabled = usePhysiology;
+
     const { pace, oxygen, carb, oxygenLimited, duration } = derived;
+    const phys = derived.physiology;
 
     const carbPct = Math.round(carb * 100);
     const fatPct = 100 - carbPct;
@@ -271,9 +313,14 @@
     const fatStorePct = Math.round(model.athlete.fat * 100);
 
     paceValue.textContent = `${Math.round(pace * 100)}% of max`;
-    oxygenValue.textContent = `${Math.round(oxygen * 100)}% of demand`;
+    oxygenValue.textContent = usePhysiology
+      ? `${Math.round(oxygen * 100)}% (derived)`
+      : `${Math.round(oxygen * 100)}% of max`;
     glycogenValue.textContent = `${glycogenPct}%`;
     fatValue.textContent = `${fatStorePct}%`;
+    heartRateValue.textContent = `${model.physiology.heartRate} bpm`;
+    strokeVolumeValue.textContent = `${model.physiology.strokeVolume} mL`;
+    physioReadout.textContent = `Cardiac output ${phys.cardiacOutput.toFixed(1)} L/min · O₂ delivery ${phys.o2Delivery.toFixed(1)} L/min · VO₂ ${phys.vo2.toFixed(1)} L/min · supply ${Math.round(phys.supply * 100)}% of demand`;
     mixCarb.style.width = `${carbPct}%`;
     mixFat.style.width = `${fatPct}%`;
     carbShareEl.textContent = `${carbPct}%`;
@@ -294,10 +341,13 @@
       'aria-valuetext',
       `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat, sustainable for ${duration.label}`,
     );
+    const oxygenSourceText = usePhysiology ? ', derived from heart rate and stroke volume' : '';
     oxygenInput.setAttribute(
       'aria-valuetext',
-      `${Math.round(oxygen * 100)} percent of demand, ${limitedPct} percent of ATP oxygen-limited, sustainable for ${duration.label}`,
+      `${Math.round(oxygen * 100)} percent of maximal oxygen demand${oxygenSourceText}, ${limitedPct} percent of ATP oxygen-limited, sustainable for ${duration.label}`,
     );
+    heartRateInput.setAttribute('aria-valuetext', `${model.physiology.heartRate} beats per minute`);
+    strokeVolumeInput.setAttribute('aria-valuetext', `${model.physiology.strokeVolume} millilitres`);
     glycogenInput.setAttribute('aria-valuetext', `${glycogenPct} percent of full glycogen store`);
     fatInput.setAttribute('aria-valuetext', `${fatStorePct} percent of full fat store`);
 
@@ -436,6 +486,9 @@
   oxygenInput.addEventListener('input', updateModel);
   glycogenInput.addEventListener('input', updateModel);
   fatInput.addEventListener('input', updateModel);
+  heartRateInput.addEventListener('input', updateModel);
+  strokeVolumeInput.addEventListener('input', updateModel);
+  o2SourceInput.addEventListener('change', updateModel);
 
   document.addEventListener('keydown', (event) => {
     if (event.target.closest('input, textarea, select, button')) return;
