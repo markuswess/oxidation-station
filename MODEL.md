@@ -237,6 +237,15 @@ difference is the control law**, so the comparison isolates pacing.
 
 The controlled mode carries a visible "hypothesis" badge.
 
+### Transport view (Level 1, static)
+
+- Oxygen cascade from air to mitochondria, with fixed illustrative capacities
+  and a bottleneck marker.
+- Proton circuit showing the ETC charging the membrane and ATP synthase
+  discharging it.
+- No solver and no live coupling yet; the view establishes the visual language
+  for gradients and pipe capacities.
+
 ## 9. Scientific framing
 
 **Established:**

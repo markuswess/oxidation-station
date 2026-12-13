@@ -223,6 +223,76 @@
         <p class="limit-note">Yields are approximate textbook values for complete oxidation and vary with the fatty acid, shuttle, and conditions.</p>
       </section>
 
+      <section class="transport" aria-labelledby="transport-heading">
+        <h2 id="transport-heading">Gradients and pipes</h2>
+        <p class="transport-intro">Flow follows a gradient, and every step has a capacity. The narrowest pipe limits the chain. Capacities here are illustrative and fixed.</p>
+        <div class="transport-grid">
+          <article class="transport-card">
+            <h3>Oxygen cascade</h3>
+            <p class="transport-sub">Partial pressure, approximate sea level (mmHg)</p>
+            <div class="cascade">
+              <div class="cascade-row">
+                <span class="cascade-label">Air</span>
+                <span class="cascade-track"><span class="cascade-bar" style="width: 100%"></span></span>
+                <span class="cascade-value">150</span>
+              </div>
+              <div class="cascade-pipe"><i style="width: 20px"></i><span class="pipe-label">ventilation</span></div>
+              <div class="cascade-row">
+                <span class="cascade-label">Alveoli</span>
+                <span class="cascade-track"><span class="cascade-bar" style="width: 67%"></span></span>
+                <span class="cascade-value">100</span>
+              </div>
+              <div class="cascade-pipe"><i style="width: 15px"></i><span class="pipe-label">diffusion</span></div>
+              <div class="cascade-row">
+                <span class="cascade-label">Arterial blood</span>
+                <span class="cascade-track"><span class="cascade-bar" style="width: 63%"></span></span>
+                <span class="cascade-value">95</span>
+              </div>
+              <div class="cascade-pipe bottleneck"><i style="width: 8px"></i><span class="pipe-label">blood flow</span><span class="pipe-flag">bottleneck</span></div>
+              <div class="cascade-row">
+                <span class="cascade-label">Muscle</span>
+                <span class="cascade-track"><span class="cascade-bar" style="width: 27%"></span></span>
+                <span class="cascade-value">40</span>
+              </div>
+              <div class="cascade-pipe"><i style="width: 18px"></i><span class="pipe-label">uptake</span></div>
+              <div class="cascade-row">
+                <span class="cascade-label">Mitochondria</span>
+                <span class="cascade-track"><span class="cascade-bar" style="width: 3%"></span></span>
+                <span class="cascade-value">5</span>
+              </div>
+            </div>
+            <p class="transport-note">Flow follows each pressure drop. Pipe width is illustrative capacity, not the size of the drop; blood flow is the narrowest step here.</p>
+          </article>
+
+          <article class="transport-card">
+            <h3>Proton circuit</h3>
+            <p class="transport-sub">The membrane gradient couples the chain to ATP synthesis</p>
+            <div class="circuit">
+              <div class="circuit-step">
+                <span class="circuit-step-title">ETC</span>
+                <span class="circuit-step-sub">pumps H⁺</span>
+                <span class="circuit-cap">capacity 100%</span>
+              </div>
+              <span class="circuit-arrow" aria-hidden="true">→</span>
+              <div class="circuit-battery">
+                <span class="battery-label">Proton gradient</span>
+                <span class="battery-track"><i style="width: 78%"></i></span>
+                <span class="battery-note">buffer, not a pipe</span>
+              </div>
+              <span class="circuit-arrow" aria-hidden="true">→</span>
+              <div class="circuit-step bottleneck-step">
+                <span class="circuit-step-title">ATP synthase</span>
+                <span class="circuit-step-sub">lets H⁺ back</span>
+                <span class="circuit-cap">capacity 70% · bottleneck</span>
+              </div>
+              <span class="circuit-arrow" aria-hidden="true">→</span>
+              <span class="circuit-output">ATP</span>
+            </div>
+            <p class="transport-note">The ETC charges the membrane; ATP synthase discharges it. The gradient is the buffer, and the narrower step sets the ATP rate.</p>
+          </article>
+        </div>
+      </section>
+
       <section class="diagram-panel" id="full-map" aria-labelledby="pathway-heading">
         <h2 id="pathway-heading">The full pathway map</h2>
         <p class="intro">The detailed reference view, including steps the story leaves out.</p>
