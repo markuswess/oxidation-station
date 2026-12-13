@@ -1,8 +1,7 @@
 # Oxidation Station — model specification
 
-Status: stages 1–3 implemented, 2026-12-13. The layered `model` object,
-`derive()`, store controls, and cardiovascular chain are in place; control modes
-follow.
+Status: stages 1–4 implemented, 2026-12-13. The layered `model` object,
+store controls, cardiovascular chain, and dynamic pacing modes are in place.
 
 ## 1. Purpose
 
@@ -120,7 +119,7 @@ existing values into the model object; later stages add parameters.
 | elapsed time | state | min | 0 | 4 | accelerated simulation clock |
 | distance covered | state | km | 0 | 4 | integrates actual speed |
 | time to exhaustion | output | min | — | 1 | static estimate first, dynamic later |
-| status | output | — | running | 4 | `running`, `crashed`, `finished` |
+| status | output | — | running | 4 | `running`, `crashed`, `finished`, `timeout` |
 
 ## 5. Derivation order
 
@@ -164,11 +163,14 @@ reserve use         = k_reserve × anaerobic ATP × dt
 glycogen store      = nominal × glycogen availability
 fat share           = min(base fat share, fat availability)
 
-fatigue             = clamp(w1 × anaerobic share
-                          + w2 × (1 − glycogen)
-                          + w3 × (1 − anaerobic reserve), 0, 1)
+fatigue             = clamp(0.5 × anaerobic load
+                          + 0.6 × (1 − glycogen)
+                          + 0.4 × (1 − anaerobic reserve), 0, 1)
 
 controlled speed    = target speed × (1 − controller gain × fatigue)
+
+max speed at 100%   ≈ 20 km/h                       (illustrative)
+distance            += actual speed × 20 / 60 × dt
 ```
 
 The carbohydrate share keeps the current smoothstep curve; the oxygen deficit is
@@ -200,6 +202,8 @@ difference is the control law**, so the comparison isolates pacing.
   at a slower pace.
 - The controller is reactive, not truly anticipatory. Label it *"Protective
   pacing (hypothesis)"*, not "the central governor".
+- If the controller cannot prevent depletion at an extreme target, the run still
+  ends as crashed.
 - Competing accounts (psychobiological, anticipatory regulation) are noted in
   the UI and the spec.
 
@@ -233,6 +237,15 @@ difference is the control law**, so the comparison isolates pacing.
 - training status
 - controller gain
 - goal distance
+
+### Run panel
+
+- Start and Reset.
+- Protective pacing toggle.
+- Time, distance, pace, and status.
+- Glycogen, anaerobic-reserve, and fatigue bars.
+- The run advances at one model minute per real second and ends at 10 km, a
+  crash, or the 4 h cap.
 
 ### Readouts
 
@@ -317,8 +330,8 @@ The controlled mode carries a visible "hypothesis" badge.
    duration estimate and fat availability caps the fat share.
 3. **Physiology chain (implemented).** Add heart rate, stroke volume, cardiac
    output, and O₂ delivery, with the direct override retained.
-4. **Control modes.** Add the dynamic run loop, Start/Reset, crash/finish, and
-   the controlled controller.
+4. **Control modes (implemented).** Add the dynamic run loop, Start/Reset,
+   crash/finish, and the controlled controller.
 5. **Environment and training.** Altitude, temperature, training status.
 
 After each stage: review, then continue.

@@ -173,9 +173,37 @@
             </div>
             <div class="sustain-bar" aria-hidden="true"><span class="sustain-fill" id="sustain-fill"></span></div>
           </div>
+          <div class="run-panel">
+            <div class="run-controls">
+              <button type="button" id="run-start">Start run</button>
+              <button type="button" id="run-reset" disabled>Reset</button>
+              <label class="check-row"><input type="checkbox" id="pacing-mode"> Protective pacing (hypothesis)</label>
+            </div>
+            <div class="run-stats">
+              <span>Time <strong id="run-time">0:00</strong></span>
+              <span>Distance <strong id="run-distance">0.0 km</strong></span>
+              <span>Goal <strong id="run-goal">10.0 km</strong></span>
+              <span>Pace <strong id="run-speed">50%</strong></span>
+              <span>Status <strong id="run-status">ready</strong></span>
+            </div>
+            <div class="run-bars">
+              <div class="run-bar"><span class="run-bar-label">Glycogen</span><span class="run-track"><i id="run-glycogen"></i></span><span class="run-bar-value" id="run-glycogen-pct">100%</span></div>
+              <div class="run-bar"><span class="run-bar-label">Anaerobic reserve</span><span class="run-track"><i id="run-reserve"></i></span><span class="run-bar-value" id="run-reserve-pct">100%</span></div>
+              <div class="run-bar"><span class="run-bar-label">Fatigue</span><span class="run-track"><i id="run-fatigue"></i></span><span class="run-bar-value" id="run-fatigue-pct">0%</span></div>
+            </div>
+            <p class="story-note" id="run-note">Counterfactual: speed is held until a reserve empties; the run then crashes. Real athletes slow first.</p>
+          </div>
         </div>
         <details class="advanced">
           <summary>Advanced model</summary>
+          <p class="advanced-subhead">Task</p>
+          <div class="advanced-grid">
+            <div class="slider-row">
+              <label for="goal-distance">Goal</label>
+              <input type="range" id="goal-distance" min="1" max="42" step="1" value="10">
+              <output class="slider-value" id="goal-distance-value" for="goal-distance">10 km</output>
+            </div>
+          </div>
           <p class="advanced-subhead">Stores</p>
           <div class="advanced-grid">
             <div class="slider-row">
@@ -207,7 +235,7 @@
           <p class="physio-readout" id="physio-readout">Cardiac output 16.0 L/min · O₂ delivery 3.2 L/min · VO₂ 2.4 L/min · supply 100% of demand</p>
         </details>
         <p class="story-note" id="mix-note">Toy model: pace sets stride speed and the carb–fat split. Lower oxygen shifts ATP production toward carbohydrate; that oxygen-limited part is included in the carbohydrate share. Illustrative, not a measurement.</p>
-        <p class="story-note" id="duration-note">Duration is a toy estimate from a fixed anaerobic reserve and the current glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>
+        <p class="story-note" id="duration-note">Duration is a toy estimate for the target pace from a fixed anaerobic reserve and the current glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>
         <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
         <div class="story-controls">
           <button type="button" id="story-prev">Previous</button>
