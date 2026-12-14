@@ -76,6 +76,9 @@
   const demandDotsHost = document.getElementById('demand-dots');
   const glycolysisPath = document.getElementById('glycolysis-path');
   const glycolysisDotsHost = document.getElementById('glycolysis-dots');
+  const sourceGlyc = document.getElementById('source-glyc');
+  const sourceMito = document.getElementById('source-mito');
+  const sourceLabel = document.getElementById('source-label');
   const sceneDesc = document.getElementById('scene-desc');
   const bob = document.getElementById('bob');
   const flows = {
@@ -122,6 +125,14 @@
   const atpLength = atpPath.getTotalLength();
   const demandLength = demandPipe.getTotalLength();
   const glycolysisLength = glycolysisPath.getTotalLength();
+  const carrierPath = document.getElementById('carrier-path');
+  const carrierLength = carrierPath.getTotalLength();
+
+  // The ATP/ADP bar uses fixed SVG geometry; keep these in step with index.html.
+  const TANK_X = 440;
+  const TANK_WIDTH = 120;
+  const SOURCE_X = 620;
+  const SOURCE_WIDTH = 180;
 
   const carrierHost = document.getElementById('carrier-dots');
   const carriers = [];
@@ -364,6 +375,7 @@
     fatShareEl.textContent = `${fatPct}%`;
     carbMapPct.textContent = `${carbPct}% of ATP`;
     fatMapPct.textContent = `${fatPct}% of ATP`;
+    setSourceSplit(carb);
     anaerobicFill.style.transform = `scaleX(${oxygenLimited.toFixed(2)})`;
     anaerobicSummary.textContent = `Oxygen-limited ${limitedPct}%`;
 
@@ -458,10 +470,21 @@
 
   function setTankCharge(charge) {
     const clamped = Math.min(1, Math.max(0, charge));
-    const width = 70 * clamped;
+    const width = TANK_WIDTH * clamped;
     tankAtp.setAttribute('width', width.toFixed(1));
-    tankAdp.setAttribute('x', (660 + width).toFixed(1));
-    tankAdp.setAttribute('width', (70 - width).toFixed(1));
+    tankAdp.setAttribute('x', (TANK_X + width).toFixed(1));
+    tankAdp.setAttribute('width', (TANK_WIDTH - width).toFixed(1));
+  }
+
+  function setSourceSplit(carb) {
+    // About 2 of the ~30 ATP per glucose come from glycolysis; fat adds none.
+    const glycolyticShare = carb * (2 / 30);
+    const glycWidth = SOURCE_WIDTH * glycolyticShare;
+    sourceGlyc.setAttribute('width', glycWidth.toFixed(1));
+    sourceMito.setAttribute('x', (SOURCE_X + glycWidth + 1).toFixed(1));
+    sourceMito.setAttribute('width', (SOURCE_WIDTH - glycWidth - 1).toFixed(1));
+    const glycPct = Math.round(glycolyticShare * 100);
+    sourceLabel.textContent = `Glycolysis ${glycPct}% · Mitochondria ${100 - glycPct}%`;
   }
 
   function updateRunUI() {
@@ -641,8 +664,9 @@
 
     carriers.forEach((dot, index) => {
       const position = (flowPhase * 0.8 + index / carriers.length) % 1;
-      dot.setAttribute('cx', (462 + position * 78).toFixed(1));
-      dot.setAttribute('cy', '252');
+      const point = carrierPath.getPointAtLength(position * carrierLength);
+      dot.setAttribute('cx', point.x.toFixed(1));
+      dot.setAttribute('cy', point.y.toFixed(1));
       dot.style.opacity = Math.min(1, position / 0.12, (1 - position) / 0.12).toFixed(2);
     });
   }
@@ -697,10 +721,10 @@
     else stop();
   }
 
-  const SIMPLE_CAPTION = 'Both fuels feed the mitochondrion; glycolysis adds 2 ATP net directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.';
-  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion; glycolysis also contributes 2 ATP net directly to the pool, plus 2 NADH for the mitochondrion. The TCA cycle loads electron carriers, the ATP/ADP pool powers the run, and the brain/pacing control sets demand.';
-  const SIMPLE_DESC = 'Carbohydrate and fat flow into a mitochondrion. Glycolysis adds 2 ATP net directly to the pool. Oxygen enters and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. The pool supplies a demand set by the brain/pacing control and powers the running stick figure.';
+  const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Glycolysis adds 2 ATP net directly, and the ATP/ADP pool sends ATP down to the runner. The brain/pacing control at the runner sets demand.';
+  const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
+  const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Glycolysis adds 2 ATP net directly to the pool. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
 
   function setDetails(shown) {
     detailsShown = shown;

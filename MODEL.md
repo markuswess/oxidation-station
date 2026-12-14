@@ -171,6 +171,8 @@ fatigue             = clamp(0.5 × anaerobic load
 controlled speed    = target speed × (1 − controller gain × fatigue)
 
 energy charge       = clamp(1 − 0.15 × speed − 0.25 × anaerobic load, 0.1, 1)
+ATP share label     = energy charge
+glycolytic share    = carb share × 2/30               (illustrative)
 demand casing width = 10 + 14 × actual speed         (illustrative)
 demand flow width   = 3 + 6 × actual speed
 fuel flow width     = 2 + 6 × fuel share
@@ -234,16 +236,25 @@ difference is the control law**, so the comparison isolates pacing.
 
 ### Map
 
+- The map runs vertically: carbohydrate, fat, and oxygen enter at the top; the
+  mitochondrion occupies the middle; the ATP/ADP pool and demand pipe lead down
+  to the runner at the bottom.
 - The ATP/ADP box is a conserved-pool split bar: green ATP, orange ADP + Pi;
-  the green share is the ATP/ADP ratio (energy charge). It is a fast buffer, not
-  a fuel store. The displayed share is illustrative; the real ratio is tightly
-  buffered and compartmentalized.
-- Glycolysis contributes 2 ATP net per glucose directly to the charge via a
-  small branch; two markers travel that branch. The detailed text also notes
-  the 2 NADH.
+  the green share is labelled ATP share and stands for ATP / (ATP + ADP). It is
+  a fast buffer, not a fuel store. The displayed share is illustrative; the real
+  ratio is tightly buffered and compartmentalized.
+- Glycolysis contributes 2 ATP net per glucose directly to the pool via a small
+  branch; two markers travel that branch. The detailed text also notes the
+  2 NADH.
 - The picture uses one shared ATP/ADP pool; cytosolic and mitochondrial pools
   are linked by shuttles in reality.
-- A demand pipe from the tank to the runner widens with actual speed; its width
+- A second bar beside the pool splits ATP output by source. The glycolytic share
+  is `carb fraction × 2/30`; fat contributes no ATP directly through
+  glycolysis. The split is illustrative but uses the same yield assumptions as
+  the fuel boxes.
+- The current carb/fat share of ATP is written beside the fuel pipes, below the
+  fuel boxes.
+- A demand pipe from the pool to the runner widens with actual speed; its width
   is an illustrative demand cue, not a measured conductance.
 - The pace slider sits with the brain/pacing box at the runner; the box is
   labelled a hypothesis.
@@ -252,10 +263,10 @@ difference is the control law**, so the comparison isolates pacing.
   still follows pace.
 - The energy charge is demand-driven; the slow reserves are shown separately in
   the Over time view when it is enabled.
-- The current carb/fat share of ATP is shown at the fuel boxes.
 - Fuels, pathway nodes, and pipes use distinct colours: carbs pink, fat amber,
   glycolysis teal, pyruvate purple, beta oxidation gold, TCA green, carriers
-  indigo, ATP green; oxygen and water are blue. The demand pipe runs from ATP
+  indigo, ATP green; oxygen and water are blue. The ATP source bar uses teal for
+  glycolysis and purple for the mitochondrion. The demand pipe runs from ATP
   green to ADP orange.
 - In the current focused view the detailed pathway is always shown; the
   details/view toggles, advanced panel, and reference map are hidden for now.

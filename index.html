@@ -20,9 +20,9 @@
           <button type="button" class="details-toggle" id="details-toggle" aria-pressed="false">Show details</button>
         </div>
         <div class="diagram-scroll">
-          <svg id="scene" class="scene" viewBox="0 125 1000 400" role="img" aria-labelledby="scene-title scene-desc">
+          <svg id="scene" class="scene" viewBox="0 0 900 760" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Glycolysis adds 2 ATP net directly to the pool. Oxygen enters and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.</desc>
+            <desc id="scene-desc">Carbohydrate and fat enter at the top and feed glycolysis, beta oxidation, and the TCA cycle inside a mitochondrion. Oxygen enters from the top and water leaves. ATP leaves the mitochondrion for the ATP/ADP pool, which sends a demand pipe down to the running stick figure. A brain/pacing control at the runner sets the pace.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#3d8fc0"></path>
@@ -33,6 +33,9 @@
               <marker id="merge-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8f5a"></path>
               </marker>
+              <marker id="step-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#9b86bd"></path>
+              </marker>
               <linearGradient id="demand-gradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#2e7d4f"></stop>
                 <stop offset="1" stop-color="#c2603a"></stop>
@@ -40,103 +43,122 @@
             </defs>
 
             <g>
+              <!-- inputs along the top -->
               <g>
-                <rect class="box fuel-box fuel-carb" x="30" y="150" width="170" height="70" rx="12"></rect>
-                <text class="box-title" x="115" y="181">Carbohydrate</text>
-                <text class="box-sub" x="115" y="201">glucose</text>
-                <text class="fuel-pct" id="carb-map-pct" x="115" y="214">44% of ATP</text>
+                <rect class="box fuel-box fuel-carb" x="120" y="26" width="180" height="80" rx="12"></rect>
+                <text class="box-title" x="210" y="58">Carbohydrate</text>
+                <text class="box-sub" x="210" y="80">glucose · ≈30 ATP</text>
               </g>
               <g>
-                <rect class="box fuel-box fuel-fat" x="30" y="250" width="170" height="70" rx="12"></rect>
-                <text class="box-title" x="115" y="281">Fat</text>
-                <text class="box-sub" x="115" y="301">fatty acids</text>
-                <text class="fuel-pct" id="fat-map-pct" x="115" y="314">56% of ATP</text>
+                <rect class="box fuel-box fuel-fat" x="390" y="26" width="180" height="80" rx="12"></rect>
+                <text class="box-title" x="480" y="58">Fat</text>
+                <text class="box-sub" x="480" y="80">fatty acids · ≈106 ATP</text>
               </g>
 
-              <path class="flow flow-carb" id="flow-carb" d="M 200 185 C 270 185 330 215 400 228"></path>
-              <path class="flow flow-fat" id="flow-fat" d="M 200 285 C 270 285 330 288 400 286"></path>
+              <path class="flow flow-carb" id="flow-carb" d="M 210 106 C 210 140 170 160 170 196"></path>
+              <path class="flow flow-fat" id="flow-fat" d="M 480 106 L 480 250"></path>
+              <text class="fuel-pct" id="carb-map-pct" x="218" y="150">44% of ATP</text>
+              <text class="fuel-pct" id="fat-map-pct" x="492" y="150">56% of ATP</text>
+
+              <!-- glycolysis and pyruvate, left of the mitochondrion -->
+              <g>
+                <rect class="pathway-pill pill-glycolysis" x="100" y="196" width="140" height="36" rx="9"></rect>
+                <text class="pill-title" x="170" y="218">Glycolysis</text>
+                <text class="local-atp-label" x="170" y="248">2 ATP net</text>
+                <circle class="local-atp" cx="244" cy="214" r="3.5"></circle>
+              </g>
+
+              <path class="step-arrow" d="M 240 214 L 288 214" marker-end="url(#step-arrow)"></path>
+
+              <!-- mitochondrion -->
+              <g>
+                <rect class="mito-blob" x="330" y="170" width="360" height="230" rx="55"></rect>
+                <text class="mito-title" x="410" y="194">Mitochondrion</text>
+              </g>
 
               <g>
-                <rect class="mito-blob" x="400" y="185" width="200" height="140" rx="48"></rect>
-                <text class="mito-title" x="500" y="207">Mitochondrion</text>
+                <rect class="pathway-pill pill-pyruvate" x="290" y="196" width="100" height="34" rx="9"></rect>
+                <text class="pill-title" x="340" y="218">Pyruvate</text>
+              </g>
+
+              <!-- detail: beta oxidation -->
+              <g class="is-hidden" aria-hidden="true" data-detail="fat">
+                <rect class="pathway-pill pill-beta" x="390" y="250" width="130" height="34" rx="9"></rect>
+                <text class="pill-title" x="455" y="272">Beta oxidation</text>
+              </g>
+
+              <!-- detail: TCA and carriers -->
+              <g class="is-hidden" aria-hidden="true" data-detail="tca">
+                <circle class="tca-loop" cx="560" cy="295" r="18"></circle>
+                <text class="tca-label" x="560" y="298">TCA</text>
+                <path class="merge-arrow" d="M 520 267 C 530 270 540 276 546 282" marker-end="url(#merge-arrow)"></path>
+                <path class="merge-arrow" d="M 340 230 C 340 260 340 290 380 300 L 537 300" marker-end="url(#merge-arrow)"></path>
               </g>
 
               <g class="is-hidden" aria-hidden="true" data-detail="carriers">
-                <line class="carrier-track" x1="460" y1="252" x2="544" y2="252" marker-end="url(#carrier-arrow)"></line>
+                <path class="carrier-track" id="carrier-path" d="M 580 295 L 648 295" marker-end="url(#carrier-arrow)"></path>
                 <g id="carrier-dots"></g>
-                <text class="carrier-label" x="502" y="240">electron carriers</text>
+                <text class="carrier-label" x="610" y="280">electron carriers</text>
               </g>
 
-              <g>
-                <g>
-                  <rect class="pathway-pill pill-glycolysis" x="212" y="172" width="88" height="32" rx="9"></rect>
-                  <text class="pill-title" x="256" y="192">Glycolysis</text>
-                </g>
-                <circle class="local-atp" cx="304" cy="188" r="3.5"></circle>
-                <text class="local-atp-label" x="312" y="190">2 ATP net</text>
-                <path class="glycolysis-atp" id="glycolysis-path" d="M 304 188 C 330 168 380 166 450 166 C 520 166 580 170 620 230 C 636 255 646 268 650 278"></path>
-                <g id="glycolysis-dots"></g>
-              </g>
+              <!-- oxygen in at the top, water out to the right -->
+              <path class="o2-flow" d="M 660 140 V 286" marker-end="url(#o2-arrow)"></path>
+              <text class="o2-label" x="660" y="128">O₂</text>
+              <path class="o2-flow" d="M 690 320 H 742" marker-end="url(#o2-arrow)"></path>
+              <text class="o2-label" x="760" y="324">H₂O</text>
 
-              <path class="o2-flow" d="M 556 158 V 246" marker-end="url(#o2-arrow)"></path>
-              <text class="o2-label" x="556" y="150">O₂</text>
-              <path class="o2-flow" d="M 556 258 V 336" marker-end="url(#o2-arrow)"></path>
-              <text class="o2-label" x="556" y="358">H₂O</text>
-
-              <g class="is-hidden" aria-hidden="true" data-detail="fuel">
-                <g>
-                  <rect class="pathway-pill pill-pyruvate" x="312" y="198" width="84" height="34" rx="9"></rect>
-                  <text class="pill-title" x="354" y="220">Pyruvate</text>
-                </g>
-              </g>
-
-              <g class="is-hidden" aria-hidden="true" data-detail="fat">
-                <rect class="pathway-pill pill-beta" x="406" y="272" width="110" height="32" rx="9"></rect>
-                <text class="pill-title" x="461" y="293">Beta oxidation</text>
-              </g>
-
-              <g class="is-hidden" aria-hidden="true" data-detail="tca">
-                <circle class="tca-loop" cx="440" cy="228" r="15"></circle>
-                <text class="tca-label" x="440" y="231">TCA</text>
-                <path class="merge-arrow" d="M 400 228 H 422" marker-end="url(#merge-arrow)"></path>
-                <path class="merge-arrow" d="M 438 272 V 246" marker-end="url(#merge-arrow)"></path>
-                <path class="merge-arrow" d="M 453 234 L 460 249" marker-end="url(#merge-arrow)"></path>
-              </g>
-
-              <g class="is-hidden" aria-hidden="true" data-detail="yield">
-                <text class="yield-label" x="115" y="240">≈30 ATP per glucose</text>
-                <text class="yield-label" x="115" y="338">≈106 ATP per fatty acid</text>
-              </g>
-
-              <path class="demand-casing" id="demand-casing" d="M 720 332 C 730 360 744 384 760 405"></path>
-              <path class="demand-pipe" id="demand-path" d="M 720 332 C 730 360 744 384 760 405"></path>
-              <path class="atp-path" id="atp-path" d="M 600 255 C 620 255 636 268 650 290"></path>
+              <!-- ATP leaves the mitochondrion and enters the pool -->
+              <path class="atp-path" id="atp-path" d="M 520 400 C 505 415 500 422 500 430"></path>
               <g id="atp-dots"></g>
-              <g id="demand-dots"></g>
-              <text class="scene-label" x="620" y="242">ATP</text>
+              <text class="scene-label" x="530" y="414">ATP</text>
 
+              <!-- glycolysis ATP runs down the left side into the pool -->
+              <path class="glycolysis-atp" id="glycolysis-path" d="M 244 214 C 265 260 255 330 255 400 C 255 445 330 458 438 458"></path>
+              <g id="glycolysis-dots"></g>
+
+              <!-- ATP / ADP pool -->
               <g id="atp-tank">
                 <defs>
                   <clipPath id="tank-clip">
-                    <rect x="660" y="304" width="70" height="10" rx="5"></rect>
+                    <rect x="440" y="458" width="120" height="12" rx="6"></rect>
                   </clipPath>
                 </defs>
-                <rect class="tank-body" x="650" y="278" width="90" height="54" rx="10"></rect>
-                <text class="tank-title" x="695" y="295">ATP / ADP</text>
-                <rect class="tank-track" x="660" y="304" width="70" height="10" rx="5"></rect>
+                <rect class="tank-body" x="430" y="430" width="140" height="64" rx="12"></rect>
+                <text class="tank-title" x="500" y="449">ATP / ADP</text>
+                <rect class="tank-track" x="440" y="458" width="120" height="12" rx="6"></rect>
                 <g clip-path="url(#tank-clip)">
-                  <rect class="tank-atp" id="tank-atp" x="660" y="304" width="70" height="10"></rect>
-                  <rect class="tank-adp" id="tank-adp" x="660" y="304" width="0" height="10"></rect>
+                  <rect class="tank-atp" id="tank-atp" x="440" y="458" width="120" height="12"></rect>
+                  <rect class="tank-adp" id="tank-adp" x="440" y="458" width="0" height="12"></rect>
                 </g>
-                <text class="tank-sub" x="695" y="326">energy charge</text>
+                <text class="tank-sub" x="500" y="484">ATP share</text>
               </g>
 
-              <text class="demand-label" x="692" y="390">ATP → ADP + Pi</text>
-              <circle class="demand-pulse" id="demand-pulse" cx="760" cy="405" r="4" opacity="0"></circle>
+              <!-- demand from pool down to the runner -->
+              <path class="demand-casing" id="demand-casing" d="M 500 494 L 500 534"></path>
+              <path class="demand-pipe" id="demand-path" d="M 500 494 L 500 534"></path>
+              <g id="demand-dots"></g>
+              <text class="demand-label" x="444" y="522">ATP → ADP + Pi</text>
+              <circle class="demand-pulse" id="demand-pulse" cx="500" cy="534" r="4" opacity="0"></circle>
 
-              <line class="ground" x1="610" y1="490" x2="960" y2="490"></line>
+              <!-- glycolysis vs mitochondrial share of ATP output -->
+              <g id="source-split">
+                <defs>
+                  <clipPath id="source-clip">
+                    <rect x="620" y="410" width="180" height="10" rx="2"></rect>
+                  </clipPath>
+                </defs>
+                <text class="source-title" x="710" y="402">ATP sources</text>
+                <rect class="source-track" x="620" y="410" width="180" height="10" rx="2"></rect>
+                <g clip-path="url(#source-clip)">
+                  <rect class="source-glyc" id="source-glyc" x="620" y="410" width="6" height="10"></rect>
+                  <rect class="source-mito" id="source-mito" x="627" y="410" width="173" height="10"></rect>
+                </g>
+                <text class="source-label" id="source-label" x="710" y="438">Glycolysis 3% · Mitochondria 97%</text>
+              </g>
 
-              <g id="runner" transform="translate(0 150)">
+              <line class="ground" x1="430" y1="704" x2="570" y2="704"></line>
+
+              <g id="runner" transform="translate(-270 361)">
                 <g id="bob">
                   <g id="arm-a">
                     <line class="body" x1="764" y1="204" x2="764" y2="230"></line>
@@ -166,12 +188,13 @@
                   </g>
                 </g>
               </g>
+
               <g id="brain-control">
-                <rect class="brain-box" x="830" y="360" width="140" height="52" rx="10"></rect>
-                <text class="brain-title" x="900" y="382">brain / pacing</text>
-                <text class="brain-sub" x="900" y="399">hypothesis</text>
-                <line class="brain-line" x1="830" y1="390" x2="782" y2="400"></line>
-                <foreignObject x="826" y="414" width="156" height="62">
+                <rect class="brain-box" x="640" y="560" width="150" height="52" rx="10"></rect>
+                <text class="brain-title" x="715" y="582">brain / pacing</text>
+                <text class="brain-sub" x="715" y="599">hypothesis</text>
+                <line class="brain-line" x1="640" y1="570" x2="515" y2="550"></line>
+                <foreignObject x="636" y="614" width="158" height="62">
                   <div xmlns="http://www.w3.org/1999/xhtml" class="brain-pace">
                     <label for="pace">Pace</label>
                     <input type="range" id="pace" min="0" max="100" step="1" value="50" aria-describedby="mix-note">
@@ -182,8 +205,8 @@
             </g>
           </svg>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; glycolysis adds 2 ATP net directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.</p>
-        <p class="map-note">The bar is the ATP/ADP pool: green is ATP, orange is ADP + Pi. The total is roughly constant; the runner shifts it toward ADP, and glycolysis and the mitochondrion shift it back. The ATP/ADP ratio is the phosphorylation potential — a fast buffer, not a fuel store; the displayed share is illustrative.</p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
+        <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. The smaller bar beside it splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
             <button type="button" id="view-steady" aria-pressed="true">Steady state</button>

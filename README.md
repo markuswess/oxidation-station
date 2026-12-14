@@ -47,16 +47,17 @@ These connections should not create duplicate databases or imply that personal d
 
 Early prototype: a dependency-free browser page shows an interactive energy-flow
 map and a static reference map of carbohydrate and fat oxidation. The current
-focus is the detailed pathway: glycolysis, beta oxidation, the TCA cycle,
-electron carriers, and approximate ATP yields are all shown, while the simple
-view, view switch, advanced panel, and reference map are hidden for now. An
-ATP/ADP conserved-pool split bar sits at the bend: green ATP, orange ADP + Pi;
-glycolysis sends two ATP markers into it, and the demand pipe runs from ATP green
-to ADP orange as it reaches the runner. The pace slider sits with the brain/pacing box. Fuel boxes show the
-current carb/fat share and use distinct colours; pathway nodes and pipes also
-carry distinct colours. The Over time view, which depletes reserves and offers
-protective pacing, remains implemented but hidden. The page is an educational
-toy, not a validated physiological model.
+focus is the detailed pathway, laid out vertically: carbohydrate, fat, and
+oxygen enter at the top; glycolysis, beta oxidation, and the TCA cycle share the
+mitochondrion in the middle; ATP leaves into an ATP/ADP pool and a demand pipe
+leads down to the runner at the bottom. Approximate ATP yields are shown in the
+fuel boxes, and the current carb/fat share appears on the fuel pipes. A second
+bar beside the pool splits ATP output into glycolysis versus mitochondrial
+sources. Glycolysis sends two ATP markers into the pool, and the pace slider sits
+with the brain/pacing box. Pathway nodes and pipes use distinct colours. The
+simple view, view switch, advanced panel, reference map, and Over time view are
+implemented but hidden for now. The page is an educational toy, not a validated
+physiological model.
 
 ## Development
 
