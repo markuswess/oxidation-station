@@ -56,17 +56,13 @@ p { line-height: 1.6; }
 .node-explain-close:hover { background: #eef2f4; }
 .node-explain-close:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
 .shuttle-node rect { stroke-width: 1.5; }
-.shuttle-muscle rect { fill: #f7e3e7; stroke: #c07a8a; }
 .shuttle-blood rect { fill: #fbeff1; stroke: #d5a3ad; }
 .shuttle-oxidative rect { fill: #e2f2e7; stroke: #8fb9a4; }
-.shuttle-atp rect { fill: #e2f2e7; stroke: #4f8f5a; }
 .shuttle-node-title { fill: var(--ink); text-anchor: middle; font-size: 13px; font-weight: 650; }
 .shuttle-node-sub { fill: var(--muted); text-anchor: middle; font-size: 10px; }
 .shuttle-arrow-label { fill: #8f4355; text-anchor: middle; font-size: 9px; }
 .shuttle-flow { fill: none; stroke: #b3566b; stroke-width: 2; stroke-dasharray: 5 7; animation: shuttleFlow 2.2s linear infinite; }
-.shuttle-atp-flow { fill: none; stroke: #4f8f5a; stroke-width: 2; }
 @keyframes shuttleFlow { to { stroke-dashoffset: -24; } }
-.scene .zone-divider { stroke: #e3e9ec; stroke-width: 1; }
 .scene .lactate-zone-title { fill: var(--ink); font-size: 12px; font-weight: 650; }
 .scene .lactate-zone-sub { fill: var(--muted); font-size: 9.5px; }
 .scene .lactate-axis-label { fill: var(--muted); font-size: 10px; }
@@ -78,7 +74,9 @@ p { line-height: 1.6; }
 .scene .lactate-trend-text { fill: var(--muted); text-anchor: end; font-size: 10px; font-weight: 650; }
 .scene .lactate-trend-text[data-trend="rising"] { fill: #a63f6b; }
 .scene .lactate-trend-text[data-trend="falling"] { fill: #2e7d4f; }
-.scene .lactate-status-text { fill: var(--muted); font-size: 10px; }
+.scene .lactate-status-text { fill: var(--muted); font-size: 9.5px; }
+.scene .lactate-link-casing { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.scene .lactate-link { fill: none; stroke: #b3566b; stroke-width: 2; stroke-dasharray: 4 4; }
 .scene .lactate-zone-note { fill: var(--muted); font-size: 9px; }
 .view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
 .view-switch { display: inline-flex; border: 1px solid #c2ccd2; border-radius: 8px; overflow: hidden; }
