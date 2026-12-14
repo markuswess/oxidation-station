@@ -55,8 +55,9 @@ fuel boxes, and the current carb/fat share appears on the fuel pipes. A second
 bar beside the pool splits ATP output into glycolysis versus mitochondrial
 sources. A discrete emission clock runs every time unit: glycolysis and the
 mitochondrion emit labelled ATP packets with the ATP they made during that unit,
-so the packet amounts grow with pace and shift with the fuel mix. The pace
-slider sits with the brain/pacing box. Pathway nodes and pipes use distinct
+so the packet amounts grow with pace and shift with the fuel mix. Blue markers
+show oxygen entering and water leaving. The pace slider sits with the
+brain/pacing box. Pathway nodes and pipes use distinct
 colours. The simple view, view switch, advanced panel, reference map, and Over
 time view are implemented but hidden for now. The page is an educational toy,
 not a validated physiological model.

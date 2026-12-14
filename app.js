@@ -6,6 +6,8 @@
   const BASE_LOOP_MS = 1400;
   const MIN_LOOP_MS = 800;
   const DEMAND_DOTS = 6;
+  const O2_DOTS = 8;
+  const WATER_DOTS = 5;
   // Discrete emission clock. Each time unit, every process emits a packet with
   // the ATP it made during that unit. The absolute scale is illustrative; the
   // relative amounts follow the current pace and fuel mix.
@@ -72,6 +74,10 @@
   const sustainLimit = document.getElementById('sustain-limit');
   const sustainFill = document.getElementById('sustain-fill');
   const o2Flows = document.querySelectorAll('.o2-flow');
+  const o2InPath = document.getElementById('o2-in');
+  const o2OutPath = document.getElementById('o2-out');
+  const o2DotsHost = document.getElementById('o2-dots');
+  const waterDotsHost = document.getElementById('water-dots');
 
   const atpPath = document.getElementById('atp-path');
   const atpPacketsHost = document.getElementById('atp-packets');
@@ -110,9 +116,29 @@
     demandDots.push(dot);
   }
 
+  const o2Dots = [];
+  for (let i = 0; i < O2_DOTS; i++) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'o2-dot');
+    dot.setAttribute('r', '3');
+    o2DotsHost.appendChild(dot);
+    o2Dots.push(dot);
+  }
+
+  const waterDots = [];
+  for (let i = 0; i < WATER_DOTS; i++) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'water-dot');
+    dot.setAttribute('r', '2.5');
+    waterDotsHost.appendChild(dot);
+    waterDots.push(dot);
+  }
+
   const atpLength = atpPath.getTotalLength();
   const demandLength = demandPipe.getTotalLength();
   const glycolysisLength = glycolysisPath.getTotalLength();
+  const o2Length = o2InPath.getTotalLength();
+  const waterLength = o2OutPath.getTotalLength();
   const carrierPath = document.getElementById('carrier-path');
   const carrierLength = carrierPath.getTotalLength();
 
@@ -400,8 +426,9 @@
     flows.carb.style.strokeWidth = (2 + 6 * carb).toFixed(2);
     flows.fat.style.strokeWidth = (2 + 6 * (1 - carb)).toFixed(2);
 
-    const o2Width = (1 + 1.4 * oxygen).toFixed(2);
-    const o2Opacity = (0.3 + 0.7 * oxygen).toFixed(2);
+    const o2Use = Math.min(derived.pace, derived.oxygen);
+    const o2Width = (1 + 1.4 * o2Use).toFixed(2);
+    const o2Opacity = (0.3 + 0.7 * o2Use).toFixed(2);
     o2Flows.forEach((path) => {
       path.style.strokeWidth = o2Width;
       path.style.opacity = o2Opacity;
@@ -713,6 +740,40 @@
       dot.style.fill = `rgb(${rr}, ${gg}, ${bb})`;
     });
 
+    // Oxygen in and water out. Marker density follows actual oxygen use,
+    // so raising the oxygen slider beyond demand does not inflate the stream.
+    const o2Capacity = model.derived && typeof model.derived.oxygen === 'number'
+      ? model.derived.oxygen
+      : 1;
+    const o2Use = Math.min(speed, o2Capacity);
+    const activeO2 = o2Use <= 0 ? 0 : Math.max(1, Math.round(1 + 7 * o2Use));
+    o2Dots.forEach((dot, index) => {
+      if (index >= activeO2) {
+        dot.style.opacity = '0';
+        return;
+      }
+      const position = (flowPhase + index / activeO2) % 1;
+      const point = o2InPath.getPointAtLength(position * o2Length);
+      dot.setAttribute('cx', point.x.toFixed(1));
+      dot.setAttribute('cy', point.y.toFixed(1));
+      const fade = Math.min(1, position / 0.08, (1 - position) / 0.12);
+      dot.style.opacity = fade.toFixed(2);
+    });
+
+    const activeWater = o2Use <= 0 ? 0 : Math.max(1, Math.round(1 + 4 * o2Use));
+    waterDots.forEach((dot, index) => {
+      if (index >= activeWater) {
+        dot.style.opacity = '0';
+        return;
+      }
+      const position = (flowPhase * 0.8 + index / activeWater) % 1;
+      const point = o2OutPath.getPointAtLength(position * waterLength);
+      dot.setAttribute('cx', point.x.toFixed(1));
+      dot.setAttribute('cy', point.y.toFixed(1));
+      const fade = Math.min(1, position / 0.12, (1 - position) / 0.12);
+      dot.style.opacity = fade.toFixed(2);
+    });
+
     // Constant dash speeds; widths carry the mix.
     flows.carb.style.strokeDashoffset = (-(flowPhase * 24)).toFixed(1);
     flows.fat.style.strokeDashoffset = (-(flowPhase * 8)).toFixed(1);
@@ -783,9 +844,9 @@
   }
 
   const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Every time unit, glycolysis and the mitochondrion emit labelled ATP packets. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand.';
-  const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
+  const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Blue markers show oxygen entering and water leaving. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
   const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Every time unit, glycolysis and the mitochondrion emit labelled ATP packets. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Blue markers show oxygen entering and water leaving. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
 
   function setDetails(shown) {
     detailsShown = shown;

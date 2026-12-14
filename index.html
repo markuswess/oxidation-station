@@ -22,7 +22,7 @@
         <div class="diagram-scroll">
           <svg id="scene" class="scene" viewBox="0 0 900 760" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat enter at the top and feed glycolysis, beta oxidation, and the TCA cycle inside a mitochondrion. Oxygen enters from the top and water leaves. ATP leaves the mitochondrion for the ATP/ADP pool, which sends a demand pipe down to the running stick figure. A brain/pacing control at the runner sets the pace.</desc>
+            <desc id="scene-desc">Carbohydrate and fat enter at the top and feed glycolysis, beta oxidation, and the TCA cycle inside a mitochondrion. Blue markers show oxygen entering from the top and water leaving to the right. ATP leaves the mitochondrion for the ATP/ADP pool, which sends a demand pipe down to the running stick figure. A brain/pacing control at the runner sets the pace.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#3d8fc0"></path>
@@ -102,9 +102,11 @@
               </g>
 
               <!-- oxygen in at the top, water out to the right -->
-              <path class="o2-flow" d="M 660 140 V 286" marker-end="url(#o2-arrow)"></path>
+              <path class="o2-flow" id="o2-in" d="M 660 140 V 286" marker-end="url(#o2-arrow)"></path>
+              <g id="o2-dots"></g>
               <text class="o2-label" x="660" y="128">O₂</text>
-              <path class="o2-flow" d="M 690 320 H 742" marker-end="url(#o2-arrow)"></path>
+              <path class="o2-flow" id="o2-out" d="M 690 320 H 742" marker-end="url(#o2-arrow)"></path>
+              <g id="water-dots"></g>
               <text class="o2-label" x="760" y="324">H₂O</text>
 
               <!-- ATP leaves the mitochondrion and enters the pool -->
@@ -206,8 +208,8 @@
             </g>
           </svg>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
-        <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative.</p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. Blue markers show oxygen entering and water leaving. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
+        <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. Blue markers show oxygen entering and water leaving; their density follows actual oxygen use, not the oxygen setting alone.</p>
         <p class="map-note">The smaller bar splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly. Every illustrative time unit (about one second), the sources emit labelled packets with the ATP they made during that unit. Packet amounts are per unit time, not per fuel molecule; together they sum to the ATP demand for that unit.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">

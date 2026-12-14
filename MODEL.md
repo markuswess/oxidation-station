@@ -257,6 +257,10 @@ difference is the control law**, so the comparison isolates pacing.
   the fuel boxes.
 - The current carb/fat share of ATP is written beside the fuel pipes, below the
   fuel boxes.
+- Blue markers show oxygen entering from the top and water leaving to the right.
+  Marker density and line width follow actual oxygen use
+  (`min(pace, oxygen capacity)`), so raising the oxygen slider beyond demand does
+  not inflate the stream.
 - The map uses a discrete emission clock of one illustrative time unit (1 s).
   Each unit, the sources emit labelled packets with the ATP made during that
   unit: glycolysis gets `total × carb × 2/30`, and the mitochondrion gets the
