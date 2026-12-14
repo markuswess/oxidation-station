@@ -65,6 +65,9 @@
 
   const atpPath = document.getElementById('atp-path');
   const atpDots = document.getElementById('atp-dots');
+  const tankFill = document.getElementById('tank-fill');
+  const demandPipe = document.getElementById('demand-path');
+  const demandPulseEl = document.getElementById('demand-pulse');
   const sceneDesc = document.getElementById('scene-desc');
   const bob = document.getElementById('bob');
   const flows = {
@@ -91,6 +94,7 @@
   }
 
   const atpLength = atpPath.getTotalLength();
+  const demandLength = demandPipe.getTotalLength();
 
   const carrierHost = document.getElementById('carrier-dots');
   const carriers = [];
@@ -154,6 +158,7 @@
 
   let detailsShown = false;
   let viewMode = 'steady';
+  let demandPulseT = 1;
 
   let frameId = 0;
 
@@ -241,6 +246,7 @@
         0.5 * anaerobicLoad + 0.6 * (1 - glycogen) + 0.4 * (1 - reserve),
       ),
     );
+    const energyCharge = Math.min(1, Math.max(0.1, 1 - 0.8 * fatigue));
     return {
       pace,
       oxygen: o2.capacity,
@@ -249,6 +255,7 @@
       oxygenLimited: split.oxygenLimited,
       anaerobicLoad,
       fatigue,
+      energyCharge,
       physiology: {
         cardiacOutput: o2.cardiacOutput,
         o2Delivery: o2.o2Delivery,
@@ -364,6 +371,9 @@
       path.style.opacity = o2Opacity;
     });
 
+    tankFill.setAttribute('width', (70 * derived.energyCharge).toFixed(1));
+    demandPipe.style.strokeWidth = (3 + 6 * derived.pace).toFixed(2);
+
     if (sim.status === 'ready') {
       resetRunState();
       updateRunUI();
@@ -424,6 +434,10 @@
     setRunBar(runGlycogenEl, runGlycogenPct, sim.glycogen);
     setRunBar(runReserveEl, runReservePct, sim.reserve);
     setRunBar(runFatigueEl, runFatiguePct, sim.fatigue);
+
+    const live = deriveAtSpeed(model, sim.actualSpeed, sim.glycogen, sim.reserve);
+    tankFill.setAttribute('width', (70 * live.energyCharge).toFixed(1));
+    demandPipe.style.strokeWidth = (3 + 6 * sim.actualSpeed).toFixed(2);
   }
 
   function updateRunNote() {
@@ -558,6 +572,17 @@
       stepSimulation((delta / 1000) * MODEL_MINUTES_PER_SECOND);
     }
 
+    if (demandPulseT < 1) {
+      demandPulseT = Math.min(1, demandPulseT + delta / 700);
+      const u = 1 - demandPulseT;
+      const point = demandPipe.getPointAtLength(u * demandLength);
+      demandPulseEl.setAttribute('cx', point.x.toFixed(1));
+      demandPulseEl.setAttribute('cy', point.y.toFixed(1));
+      demandPulseEl.style.opacity = Math.sin(Math.PI * demandPulseT).toFixed(2);
+    } else {
+      demandPulseEl.style.opacity = '0';
+    }
+
     const frozen = sim.status === 'crashed'
       || sim.status === 'finished'
       || sim.status === 'timeout';
@@ -587,10 +612,10 @@
     else stop();
   }
 
-  const SIMPLE_CAPTION = 'Both fuels feed the mitochondrion; oxygen accepts electrons, and ATP powers the run. Show details to uncover the intermediate steps.';
-  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion. The TCA cycle loads electron carriers that pass electrons to oxygen, and ATP powers the run.';
-  const SIMPLE_DESC = 'Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP travels to a running stick figure. Intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. ATP travels to a running stick figure.';
+  const SIMPLE_CAPTION = 'Both fuels feed the mitochondrion; its ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the intermediate steps.';
+  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion. The TCA cycle loads electron carriers, the ATP/ADP pool powers the run, and the brain/pacing control sets demand.';
+  const SIMPLE_DESC = 'Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP from the mitochondrial ATP/ADP pool travels down to a running stick figure; a brain/pacing control at the runner sets the demand. Intermediate pathway steps are hidden.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. The ATP/ADP pool supplies a demand set by the brain/pacing control and powers the running stick figure.';
 
   function setDetails(shown) {
     detailsShown = shown;
@@ -645,6 +670,7 @@
   viewTimeBtn.addEventListener('click', () => setView('time'));
   pauseBtn.addEventListener('click', () => setPlaying(!state.playing));
   paceInput.addEventListener('input', updateModel);
+  paceInput.addEventListener('input', () => { demandPulseT = 0; });
   goalDistanceInput.addEventListener('input', updateModel);
   oxygenInput.addEventListener('input', updateModel);
   glycogenInput.addEventListener('input', updateModel);

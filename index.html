@@ -20,9 +20,9 @@
           <button type="button" class="details-toggle" id="details-toggle" aria-pressed="false">Show details</button>
         </div>
         <div class="diagram-scroll">
-          <svg id="scene" class="scene" viewBox="0 135 1000 240" role="img" aria-labelledby="scene-title scene-desc">
+          <svg id="scene" class="scene" viewBox="0 125 1000 400" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP travels to a running stick figure. Intermediate pathway steps are hidden.</desc>
+            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP from the mitochondrial ATP/ADP pool travels down to a running stick figure; a brain/pacing control at the runner sets the demand. Intermediate pathway steps are hidden.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8fb0"></path>
@@ -97,13 +97,25 @@
                 <text class="yield-label" x="115" y="338">≈106 ATP per fatty acid</text>
               </g>
 
-              <path class="atp-path" id="atp-path" d="M 600 255 C 650 255 690 248 735 255"></path>
+              <path class="demand-pipe" id="demand-path" d="M 720 332 C 730 360 744 384 760 405"></path>
+              <path class="atp-path" id="atp-path" d="M 600 255 C 620 255 636 268 650 290 L 720 332 C 730 360 744 384 760 405"></path>
               <g id="atp-dots"></g>
-              <text class="scene-label" x="667" y="232">ATP</text>
+              <text class="scene-label" x="620" y="242">ATP</text>
 
-              <line class="ground" x1="610" y1="340" x2="960" y2="340"></line>
+              <g id="atp-tank">
+                <rect class="tank-body" x="650" y="278" width="90" height="54" rx="10"></rect>
+                <text class="tank-title" x="695" y="295">ATP / ADP</text>
+                <rect class="tank-track" x="660" y="304" width="70" height="10" rx="5"></rect>
+                <rect class="tank-fill" id="tank-fill" x="660" y="304" width="70" height="10" rx="5"></rect>
+                <text class="tank-sub" x="695" y="326">potential</text>
+              </g>
 
-              <g id="runner">
+              <text class="demand-label" x="692" y="390">ATP demand</text>
+              <circle class="demand-pulse" id="demand-pulse" cx="760" cy="405" r="4" opacity="0"></circle>
+
+              <line class="ground" x1="610" y1="490" x2="960" y2="490"></line>
+
+              <g id="runner" transform="translate(0 150)">
                 <g id="bob">
                   <g id="arm-a">
                     <line class="body" x1="764" y1="204" x2="764" y2="230"></line>
@@ -133,10 +145,16 @@
                   </g>
                 </g>
               </g>
+              <g id="brain-control">
+                <rect class="brain-box" x="830" y="360" width="140" height="52" rx="10"></rect>
+                <text class="brain-title" x="900" y="382">brain / pacing</text>
+                <text class="brain-sub" x="900" y="399">hypothesis</text>
+                <line class="brain-line" x1="830" y1="390" x2="782" y2="400"></line>
+              </g>
             </g>
           </svg>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; oxygen accepts electrons, and ATP powers the run. Show details to uncover the intermediate steps.</p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; its ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the intermediate steps.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
             <button type="button" id="view-steady" aria-pressed="true">Steady state</button>

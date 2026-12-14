@@ -116,6 +116,7 @@ existing values into the model object; later stages add parameters.
 | glycogen remaining | state | % | 100 | 2 | depletes during a run |
 | anaerobic reserve | state | % | 100 | 4 | finite capacity above the aerobic ceiling |
 | fatigue | derived | 0–1 | — | 4 | combined signal |
+| energy charge | derived | 0–1 | — | 4 | ATP/ADP potential indicator, 1 − 0.8 × fatigue |
 | elapsed time | state | min | 0 | 4 | accelerated simulation clock |
 | distance covered | state | km | 0 | 4 | integrates actual speed |
 | time to exhaustion | output | min | — | 1 | static estimate first, dynamic later |
@@ -168,6 +169,9 @@ fatigue             = clamp(0.5 × anaerobic load
                           + 0.4 × (1 − anaerobic reserve), 0, 1)
 
 controlled speed    = target speed × (1 − controller gain × fatigue)
+
+energy charge       = clamp(1 − 0.8 × fatigue, 0.1, 1)
+demand pipe width   = 3 + 6 × actual speed           (illustrative)
 
 max speed at 100%   ≈ 20 km/h                       (illustrative)
 distance            += actual speed × 20 / 60 × dt
@@ -225,6 +229,16 @@ difference is the control law**, so the comparison isolates pacing.
   cardiovascular chain. Stores, duration, and the run are hidden.
 - **Over time**: adds glycogen and fat stores, goal distance, the duration
   estimate, and the dynamic run with fatigue and pacing.
+
+### Map
+
+- The ATP/ADP tank is a fast potential buffer at the bend, not a fuel store.
+- A demand pipe from the tank to the runner widens with actual speed; its width
+  is an illustrative demand cue, not a measured conductance.
+- A brain/pacing control at the runner sets the demand and is labelled a
+  hypothesis.
+- The Show details toggle reveals the pathway steps; supply flows and capacities
+  remain separate.
 
 ### Quick view
 
