@@ -173,12 +173,13 @@ p { line-height: 1.6; }
 .scene .merge-arrow { fill: none; stroke: #4f8f5a; stroke-width: 1.8; }
 .scene .yield-label { fill: #2e7d4f; text-anchor: middle; font-size: 9px; font-weight: 600; }
 .scene .tank-body { fill: #f2faf5; stroke: #8fb9a4; stroke-width: 1.5; }
+.scene .tank-terminal { fill: #8fb9a4; }
 .scene .tank-title { fill: #2e7d4f; text-anchor: middle; font-size: 11px; font-weight: 650; }
 .scene .tank-sub { fill: var(--muted); text-anchor: middle; font-size: 7.5px; }
 .scene .tank-track { fill: #e3ece6; }
 .scene .tank-fill { fill: #2e7d4f; }
-.scene .demand-casing { fill: none; stroke: #c2603a; stroke-width: 16; stroke-linecap: round; opacity: .16; }
-.scene .demand-pipe { fill: none; stroke: #c2603a; stroke-width: 4; stroke-dasharray: 5 6; opacity: .55; }
+.scene .demand-casing { fill: none; stroke: url(#demand-gradient); stroke-width: 16; stroke-linecap: round; opacity: .16; }
+.scene .demand-pipe { fill: none; stroke: url(#demand-gradient); stroke-width: 4; stroke-dasharray: 5 6; opacity: .55; }
 .scene .demand-label { fill: #a94f2e; text-anchor: middle; font-size: 9px; }
 .scene .demand-pulse { fill: #c2603a; }
 .scene .brain-box { fill: #f7f4fb; stroke: #b7a8cf; stroke-width: 1.5; }
@@ -194,7 +195,7 @@ p { line-height: 1.6; }
 .scene .flow { fill: none; stroke: #b9893f; stroke-width: 2; stroke-dasharray: 5 7; stroke-linecap: round; }
 .scene .flow-carb { stroke: #3b7ea1; }
 .scene .flow-fat { stroke: #c98a3e; }
-.scene .atp-path { fill: none; stroke: #b9cfc2; stroke-width: 2; stroke-dasharray: 3 6; }
+.scene .atp-path { fill: none; stroke: #4f8f5a; stroke-width: 2; stroke-dasharray: 3 6; opacity: .7; }
 .scene .atp-dot { fill: #2e7d4f; }
 .scene .scene-label { fill: var(--muted); font-size: 13px; text-anchor: middle; }
 .scene .ground { stroke: #a9b6be; stroke-width: 2; stroke-dasharray: 6 6; }

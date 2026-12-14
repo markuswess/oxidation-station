@@ -73,6 +73,8 @@
   const demandCasing = document.getElementById('demand-casing');
   const demandPulseEl = document.getElementById('demand-pulse');
   const demandDotsHost = document.getElementById('demand-dots');
+  const glycolysisPath = document.getElementById('glycolysis-path');
+  const glycolysisDotsHost = document.getElementById('glycolysis-dots');
   const sceneDesc = document.getElementById('scene-desc');
   const bob = document.getElementById('bob');
   const flows = {
@@ -107,8 +109,18 @@
     demandDots.push(dot);
   }
 
+  const glycolysisDots = [];
+  for (let i = 0; i < 2; i++) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'atp-dot');
+    dot.setAttribute('r', '3');
+    glycolysisDotsHost.appendChild(dot);
+    glycolysisDots.push(dot);
+  }
+
   const atpLength = atpPath.getTotalLength();
   const demandLength = demandPipe.getTotalLength();
+  const glycolysisLength = glycolysisPath.getTotalLength();
 
   const carrierHost = document.getElementById('carrier-dots');
   const carriers = [];
@@ -577,6 +589,16 @@
       dot.style.opacity = Math.min(fadeIn, fadeOut).toFixed(2);
     });
 
+    // Glycolysis contributes two ATP to the charge, so two markers travel its branch.
+    glycolysisDots.forEach((dot, index) => {
+      const position = (flowPhase + index / glycolysisDots.length) % 1;
+      const point = glycolysisPath.getPointAtLength(position * glycolysisLength);
+      dot.setAttribute('cx', point.x.toFixed(1));
+      dot.setAttribute('cy', point.y.toFixed(1));
+      const fade = Math.min(1, position / 0.1, (1 - position) / 0.1);
+      dot.style.opacity = fade.toFixed(2);
+    });
+
     // Demand stream: constant speed, more parallel lanes as the pipe widens.
     const lanes = 1 + Math.round(2 * speed);
     const spread = Math.max(0, (10 + 14 * speed) / 2 - 4.5);
@@ -598,6 +620,10 @@
       dot.setAttribute('cy', (point.y + (dx / length) * offset).toFixed(1));
       const fade = Math.min(1, u / 0.12, (1 - u) / 0.12);
       dot.style.opacity = fade.toFixed(2);
+      const rr = Math.round(46 + (194 - 46) * u);
+      const gg = Math.round(125 + (96 - 125) * u);
+      const bb = Math.round(79 + (58 - 79) * u);
+      dot.style.fill = `rgb(${rr}, ${gg}, ${bb})`;
     });
 
     // Constant dash speeds; widths carry the mix.

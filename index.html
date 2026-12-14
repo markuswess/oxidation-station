@@ -28,11 +28,15 @@
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8fb0"></path>
               </marker>
               <marker id="carrier-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#b7a8cf"></path>
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6bb5"></path>
               </marker>
               <marker id="merge-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#8f74b8"></path>
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8f5a"></path>
               </marker>
+              <linearGradient id="demand-gradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2e7d4f"></stop>
+                <stop offset="1" stop-color="#c2603a"></stop>
+              </linearGradient>
             </defs>
 
             <g>
@@ -70,7 +74,8 @@
                 </g>
                 <circle class="local-atp" cx="304" cy="188" r="3.5"></circle>
                 <text class="local-atp-label" x="312" y="190">2 ATP net</text>
-                <path class="glycolysis-atp" d="M 304 188 C 330 168 380 166 450 166 C 520 166 580 170 620 230 C 636 255 646 268 650 278"></path>
+                <path class="glycolysis-atp" id="glycolysis-path" d="M 304 188 C 330 168 380 166 450 166 C 520 166 580 170 620 230 C 636 255 646 268 650 278"></path>
+                <g id="glycolysis-dots"></g>
               </g>
 
               <path class="o2-flow" d="M 556 158 V 246" marker-end="url(#o2-arrow)"></path>
@@ -112,10 +117,11 @@
 
               <g id="atp-tank">
                 <rect class="tank-body" x="650" y="278" width="90" height="54" rx="10"></rect>
+                <rect class="tank-terminal" x="740" y="296" width="7" height="20" rx="2"></rect>
                 <text class="tank-title" x="695" y="295">ATP / ADP</text>
                 <rect class="tank-track" x="660" y="304" width="70" height="10" rx="5"></rect>
                 <rect class="tank-fill" id="tank-fill" x="660" y="304" width="70" height="10" rx="5"></rect>
-                <text class="tank-sub" x="695" y="326">energy charge</text>
+                <text class="tank-sub" x="695" y="326">charge</text>
               </g>
 
               <text class="demand-label" x="692" y="390">ATP → ADP + Pi</text>
@@ -170,7 +176,7 @@
           </svg>
         </div>
         <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; glycolysis adds 2 ATP net directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.</p>
-        <p class="map-note">ATP/ADP energy charge: higher means more free energy. The runner drains it to ADP + Pi; glycolysis and the mitochondrion refill it. The tank is a fast buffer, not a fuel store.</p>
+        <p class="map-note">ATP is the charged form; ADP is the discharged form. The battery's charge is the ATP/ADP ratio: higher means more free energy. The runner drains it to ADP + Pi; glycolysis and the mitochondrion recharge it. It is a fast buffer, not a fuel store.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
             <button type="button" id="view-steady" aria-pressed="true">Steady state</button>

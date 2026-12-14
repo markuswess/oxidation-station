@@ -234,9 +234,12 @@ difference is the control law**, so the comparison isolates pacing.
 
 ### Map
 
-- The ATP/ADP tank is a fast potential buffer at the bend, not a fuel store.
-- Glycolysis contributes 2 ATP net per glucose directly to the tank via a small
-  branch; the detailed text also notes the 2 NADH.
+- The ATP/ADP box is a battery-style charge gauge at the bend: ATP is the
+  charged form, ADP the discharged form, and the fill is the ATP/ADP ratio. It
+  is a fast buffer, not a fuel store.
+- Glycolysis contributes 2 ATP net per glucose directly to the charge via a
+  small branch; two markers travel that branch. The detailed text also notes
+  the 2 NADH.
 - The picture uses one shared ATP/ADP pool; cytosolic and mitochondrial pools
   are linked by shuttles in reality.
 - A demand pipe from the tank to the runner widens with actual speed; its width
@@ -249,9 +252,9 @@ difference is the control law**, so the comparison isolates pacing.
 - The energy charge is demand-driven; the slow reserves are shown separately in
   the Over time view when it is enabled.
 - The current carb/fat share of ATP is shown at the fuel boxes.
-- Fuel and pathway nodes use distinct colours: carbs blue, fat amber, glycolysis
-  teal, pyruvate purple, beta oxidation gold, TCA green, carriers indigo, ATP
-  green, demand orange.
+- Fuels, pathway nodes, and pipes use distinct colours: carbs blue, fat amber,
+  glycolysis teal, pyruvate purple, beta oxidation gold, TCA green, carriers
+  indigo, ATP green. The demand pipe runs from ATP green to ADP orange.
 - In the current focused view the detailed pathway is always shown; the
   details/view toggles, advanced panel, and reference map are hidden for now.
 
