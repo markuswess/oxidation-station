@@ -252,9 +252,10 @@ difference is the control law**, so the comparison isolates pacing.
 - The energy charge is demand-driven; the slow reserves are shown separately in
   the Over time view when it is enabled.
 - The current carb/fat share of ATP is shown at the fuel boxes.
-- Fuels, pathway nodes, and pipes use distinct colours: carbs blue, fat amber,
+- Fuels, pathway nodes, and pipes use distinct colours: carbs pink, fat amber,
   glycolysis teal, pyruvate purple, beta oxidation gold, TCA green, carriers
-  indigo, ATP green. The demand pipe runs from ATP green to ADP orange.
+  indigo, ATP green; oxygen and water are blue. The demand pipe runs from ATP
+  green to ADP orange.
 - In the current focused view the detailed pathway is always shown; the
   details/view toggles, advanced panel, and reference map are hidden for now.
 
