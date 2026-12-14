@@ -11,10 +11,10 @@
     <main>
       <header>
         <h1>How fuel reaches ATP</h1>
-        <p class="intro">Muscles run on ATP, and they remake it continuously from carbohydrate, fat, and oxygen. The map below shows the shared machinery; show details to uncover the intermediate steps.</p>
+        <p class="intro">Muscles run on ATP, and they remake it continuously from carbohydrate, fat, and oxygen. The detailed map below shows the shared machinery; the pace control at the runner sets the demand.</p>
       </header>
 
-      <section class="story-panel" id="story-panel" data-view="steady" aria-labelledby="story-heading">
+      <section class="story-panel focus-details" id="story-panel" data-view="steady" aria-labelledby="story-heading">
         <div class="story-head">
           <h2 id="story-heading">The energy-flow map</h2>
           <button type="button" class="details-toggle" id="details-toggle" aria-pressed="false">Show details</button>
@@ -37,18 +37,20 @@
 
             <g>
               <g>
-                <rect class="box fuel-box" x="30" y="150" width="170" height="70" rx="12"></rect>
+                <rect class="box fuel-box fuel-carb" x="30" y="150" width="170" height="70" rx="12"></rect>
                 <text class="box-title" x="115" y="181">Carbohydrate</text>
                 <text class="box-sub" x="115" y="201">glucose</text>
+                <text class="fuel-pct" id="carb-map-pct" x="115" y="214">44% of ATP</text>
               </g>
               <g>
-                <rect class="box fuel-box" x="30" y="250" width="170" height="70" rx="12"></rect>
+                <rect class="box fuel-box fuel-fat" x="30" y="250" width="170" height="70" rx="12"></rect>
                 <text class="box-title" x="115" y="281">Fat</text>
                 <text class="box-sub" x="115" y="301">fatty acids</text>
+                <text class="fuel-pct" id="fat-map-pct" x="115" y="314">56% of ATP</text>
               </g>
 
-              <path class="flow" id="flow-carb" d="M 200 185 C 270 185 330 215 400 228"></path>
-              <path class="flow" id="flow-fat" d="M 200 285 C 270 285 330 288 400 286"></path>
+              <path class="flow flow-carb" id="flow-carb" d="M 200 185 C 270 185 330 215 400 228"></path>
+              <path class="flow flow-fat" id="flow-fat" d="M 200 285 C 270 285 330 288 400 286"></path>
 
               <g>
                 <rect class="mito-blob" x="400" y="185" width="200" height="140" rx="48"></rect>
@@ -63,7 +65,7 @@
 
               <g>
                 <g>
-                  <rect class="pathway-pill" x="212" y="172" width="88" height="32" rx="9"></rect>
+                  <rect class="pathway-pill pill-glycolysis" x="212" y="172" width="88" height="32" rx="9"></rect>
                   <text class="pill-title" x="256" y="192">Glycolysis</text>
                 </g>
                 <circle class="local-atp" cx="304" cy="188" r="3.5"></circle>
@@ -78,13 +80,13 @@
 
               <g class="is-hidden" aria-hidden="true" data-detail="fuel">
                 <g>
-                  <rect class="pathway-pill" x="312" y="198" width="84" height="34" rx="9"></rect>
+                  <rect class="pathway-pill pill-pyruvate" x="312" y="198" width="84" height="34" rx="9"></rect>
                   <text class="pill-title" x="354" y="220">Pyruvate</text>
                 </g>
               </g>
 
               <g class="is-hidden" aria-hidden="true" data-detail="fat">
-                <rect class="pathway-pill" x="406" y="272" width="110" height="32" rx="9"></rect>
+                <rect class="pathway-pill pill-beta" x="406" y="272" width="110" height="32" rx="9"></rect>
                 <text class="pill-title" x="461" y="293">Beta oxidation</text>
               </g>
 
@@ -156,6 +158,13 @@
                 <text class="brain-title" x="900" y="382">brain / pacing</text>
                 <text class="brain-sub" x="900" y="399">hypothesis</text>
                 <line class="brain-line" x1="830" y1="390" x2="782" y2="400"></line>
+                <foreignObject x="826" y="414" width="156" height="62">
+                  <div xmlns="http://www.w3.org/1999/xhtml" class="brain-pace">
+                    <label for="pace">Pace</label>
+                    <input type="range" id="pace" min="0" max="100" step="1" value="50" aria-describedby="mix-note">
+                    <output id="pace-value" for="pace">50% of max</output>
+                  </div>
+                </foreignObject>
               </g>
             </g>
           </svg>
@@ -171,11 +180,6 @@
         </div>
         <div class="story-model">
           <div class="model-sliders">
-            <div class="slider-row">
-              <label for="pace">Pace</label>
-              <input type="range" id="pace" min="0" max="100" step="1" value="50" aria-describedby="mix-note">
-              <output class="slider-value" id="pace-value" for="pace">50% of max</output>
-            </div>
             <div class="slider-row">
               <label for="oxygen">Oxygen</label>
               <input class="oxygen-slider" type="range" id="oxygen" min="0" max="100" step="1" value="100" aria-describedby="mix-note">

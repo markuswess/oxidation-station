@@ -57,6 +57,8 @@
   const mixFat = document.getElementById('mix-fat');
   const carbShareEl = document.getElementById('carb-share');
   const fatShareEl = document.getElementById('fat-share');
+  const carbMapPct = document.getElementById('carb-map-pct');
+  const fatMapPct = document.getElementById('fat-map-pct');
   const anaerobicFill = document.getElementById('anaerobic-fill');
   const anaerobicSummary = document.getElementById('anaerobic-summary');
   const sustainValue = document.getElementById('sustain-value');
@@ -347,6 +349,8 @@
     mixFat.style.width = `${fatPct}%`;
     carbShareEl.textContent = `${carbPct}%`;
     fatShareEl.textContent = `${fatPct}%`;
+    carbMapPct.textContent = `${carbPct}% of ATP`;
+    fatMapPct.textContent = `${fatPct}% of ATP`;
     anaerobicFill.style.transform = `scaleX(${oxygenLimited.toFixed(2)})`;
     anaerobicSummary.textContent = `Oxygen-limited ${limitedPct}%`;
 
@@ -584,8 +588,8 @@
         return;
       }
       const u = (flowPhase + slot * 0.5) % 1;
-      const point = demandPath.getPointAtLength(u * demandLength);
-      const ahead = demandPath.getPointAtLength(Math.min(demandLength, u * demandLength + 1));
+      const point = demandPipe.getPointAtLength(u * demandLength);
+      const ahead = demandPipe.getPointAtLength(Math.min(demandLength, u * demandLength + 1));
       const dx = ahead.x - point.x;
       const dy = ahead.y - point.y;
       const length = Math.hypot(dx, dy) || 1;
@@ -738,7 +742,7 @@
 
   reduceQuery.addEventListener('change', applyMotionPreference);
 
-  setDetails(false);
+  setDetails(true);
   setView('steady');
   updateRunNote();
   resetRunState();

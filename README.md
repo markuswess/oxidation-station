@@ -46,18 +46,15 @@ These connections should not create duplicate databases or imply that personal d
 ## Status
 
 Early prototype: a dependency-free browser page shows an interactive energy-flow
-map and a static reference map of carbohydrate and fat oxidation. The map starts
-simple; a details toggle reveals glycolysis, beta oxidation, the TCA cycle, the
-electron carriers, and approximate ATP yields. Glycolysis also feeds the
-ATP/ADP pool directly with 2 ATP net. An ATP/ADP energy-charge tank sits at the
-bend, a demand pipe that widens with pace leads down to the runner, and a
-brain/pacing control is labelled as a hypothesis. A Steady state / Over time switch separates the
-instantaneous flux balance from the depleting-store picture. Pace and
-oxygen-supply sliders preview an illustrative carbohydrate/fat mix,
-oxygen-limited share, and duration estimate. In the over-time view a run panel
-depletes the reserves, either holding pace until a crash (counterfactual) or
-slowing protectively (hypothesis). A comparison section covers speed, ATP yield,
-oxygen cost, and the limits of each route. The page is an educational toy, not a
+map and a static reference map of carbohydrate and fat oxidation. The current
+focus is the detailed pathway: glycolysis, beta oxidation, the TCA cycle,
+electron carriers, and approximate ATP yields are all shown, while the simple
+view, view switch, advanced panel, and reference map are hidden for now. An
+ATP/ADP energy-charge tank sits at the bend, a demand pipe widens with pace, and
+the pace slider sits with the brain/pacing box. Fuel boxes show the current
+carb/fat share and use distinct colours; pathway nodes also have distinct
+colours. The Over time view, which depletes reserves and offers protective
+pacing, remains implemented but hidden. The page is an educational toy, not a
 validated physiological model.
 
 ## Development

@@ -235,22 +235,25 @@ difference is the control law**, so the comparison isolates pacing.
 ### Map
 
 - The ATP/ADP tank is a fast potential buffer at the bend, not a fuel store.
-- Glycolysis contributes a small substrate-level ATP flux directly to the tank.
-  The glycolysis node and branch stay visible in the simple view; the other
-  pathway steps remain behind the details toggle.
+- Glycolysis contributes 2 ATP net per glucose directly to the tank via a small
+  branch; the detailed text also notes the 2 NADH.
 - The picture uses one shared ATP/ADP pool; cytosolic and mitochondrial pools
   are linked by shuttles in reality.
 - A demand pipe from the tank to the runner widens with actual speed; its width
   is an illustrative demand cue, not a measured conductance.
-- A brain/pacing control at the runner sets the demand and is labelled a
-  hypothesis.
+- The pace slider sits with the brain/pacing box at the runner; the box is
+  labelled a hypothesis.
 - Flow markers move at a constant speed. Demand is conveyed by marker density,
   parallel lanes, and pipe width, not by marker speed. The runner's cadence
   still follows pace.
 - The energy charge is demand-driven; the slow reserves are shown separately in
-  the Over time view.
-- The Show details toggle reveals the pathway steps; supply flows and capacities
-  remain separate.
+  the Over time view when it is enabled.
+- The current carb/fat share of ATP is shown at the fuel boxes.
+- Fuel and pathway nodes use distinct colours: carbs blue, fat amber, glycolysis
+  teal, pyruvate purple, beta oxidation gold, TCA green, carriers indigo, ATP
+  green, demand orange.
+- In the current focused view the detailed pathway is always shown; the
+  details/view toggles, advanced panel, and reference map are hidden for now.
 
 ### Quick view
 
