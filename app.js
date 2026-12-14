@@ -37,8 +37,6 @@
 
   const paceInput = document.getElementById('pace');
   const paceValue = document.getElementById('pace-value');
-  const oxygenInput = document.getElementById('oxygen');
-  const oxygenValue = document.getElementById('oxygen-value');
   const glycogenInput = document.getElementById('glycogen');
   const glycogenValue = document.getElementById('glycogen-value');
   const fatInput = document.getElementById('fat');
@@ -185,10 +183,10 @@
       glycogen: 1,
       fat: 1,
       trainingStatus: 0.5,
+      oxygenCapacity: 1, // fixed fraction of maximal demand, a runner trait
     },
     physiology: {
       o2Source: 'override', // 'override' or 'physiology'
-      o2Override: 1, // fraction of demand
       heartRate: 160,
       strokeVolume: 100,
       o2Content: 200,
@@ -288,7 +286,7 @@
     const vo2 = (cardiacOutput * m.physiology.aVo2diff) / 1000;
     const capacity = m.physiology.o2Source === 'physiology'
       ? Math.min(1, vo2 / O2_DEMAND_MAX)
-      : Math.min(1, Math.max(0, m.physiology.o2Override));
+      : Math.min(1, Math.max(0, m.athlete.oxygenCapacity));
     return { cardiacOutput, o2Delivery, vo2, capacity };
   }
 
@@ -357,25 +355,12 @@
     model.physiology.heartRate = Number(heartRateInput.value);
     model.physiology.strokeVolume = Number(strokeVolumeInput.value);
 
-    const wasPhysiology = model.physiology.o2Source === 'physiology';
-    const usePhysiology = o2SourceInput.checked;
-    model.physiology.o2Source = usePhysiology ? 'physiology' : 'override';
-    if (!usePhysiology) {
-      if (wasPhysiology) {
-        oxygenInput.value = String(Math.round(model.physiology.o2Override * 100));
-      } else {
-        model.physiology.o2Override = Number(oxygenInput.value) / 100;
-      }
-    }
+    model.physiology.o2Source = o2SourceInput.checked ? 'physiology' : 'override';
 
     const derived = derive(model);
     model.derived = derived;
-    if (usePhysiology) {
-      oxygenInput.value = String(Math.round(derived.oxygen * 100));
-    }
-    oxygenInput.disabled = usePhysiology;
 
-    const { pace, oxygen, carb, oxygenLimited, duration } = derived;
+    const { pace, carb, oxygenLimited, duration } = derived;
     const phys = derived.physiology;
 
     const carbPct = Math.round(carb * 100);
@@ -385,9 +370,6 @@
     const fatStorePct = Math.round(model.athlete.fat * 100);
 
     paceValue.textContent = `${Math.round(pace * 100)}% of max`;
-    oxygenValue.textContent = usePhysiology
-      ? `${Math.round(oxygen * 100)}% (derived)`
-      : `${Math.round(oxygen * 100)}% of max`;
     glycogenValue.textContent = `${glycogenPct}%`;
     fatValue.textContent = `${fatStorePct}%`;
     goalDistanceValue.textContent = `${model.task.goalDistance} km`;
@@ -416,11 +398,6 @@
     paceInput.setAttribute(
       'aria-valuetext',
       `${Math.round(pace * 100)} percent of maximum pace, ${carbPct} percent carbohydrate, ${fatPct} percent fat, sustainable for ${duration.label}`,
-    );
-    const oxygenSourceText = usePhysiology ? ', derived from heart rate and stroke volume' : '';
-    oxygenInput.setAttribute(
-      'aria-valuetext',
-      `${Math.round(oxygen * 100)} percent of maximal oxygen demand${oxygenSourceText}, ${limitedPct} percent of ATP oxygen-limited, sustainable for ${duration.label}`,
     );
     heartRateInput.setAttribute('aria-valuetext', `${model.physiology.heartRate} beats per minute`);
     strokeVolumeInput.setAttribute('aria-valuetext', `${model.physiology.strokeVolume} millilitres`);
@@ -473,7 +450,6 @@
     LOCKED_INPUTS.forEach((input) => {
       input.disabled = locked;
     });
-    oxygenInput.disabled = locked || model.physiology.o2Source === 'physiology';
   }
 
   function formatRunTime(minutes) {
@@ -746,7 +722,7 @@
     });
 
     // Oxygen in and water out. Marker density follows actual oxygen use,
-    // so raising the oxygen slider beyond demand does not inflate the stream.
+    // not the runner's capacity alone.
     const o2Capacity = model.derived && typeof model.derived.oxygen === 'number'
       ? model.derived.oxygen
       : 1;
@@ -864,7 +840,7 @@
     },
     lactate: {
       title: 'Pyruvate ⇄ lactate',
-      body: 'Lactate dehydrogenase converts pyruvate to lactate and back. The reaction regenerates NAD⁺ when NADH accumulates, letting glycolysis continue. Lactate is not automatically waste: it can leave the muscle and be oxidised by the heart or oxidative fibres, or recycled to glucose in the liver. The arrow is reversible because the reaction is an equilibrium, not a one-way switch.',
+      body: 'Lactate dehydrogenase converts pyruvate to lactate and back. The reaction regenerates NAD⁺ when NADH accumulates, letting glycolysis continue. Lactate is not automatically waste: it can leave the muscle and be oxidised by the heart or oxidative fibres, or recycled to glucose in the liver. The shuttle below the map shows this reuse. The arrow is reversible because the reaction is an equilibrium, not a one-way switch.',
     },
     beta: {
       title: 'Beta oxidation',
@@ -980,7 +956,6 @@
   paceInput.addEventListener('input', updateModel);
   paceInput.addEventListener('input', () => { demandPulseT = 0; });
   goalDistanceInput.addEventListener('input', updateModel);
-  oxygenInput.addEventListener('input', updateModel);
   glycogenInput.addEventListener('input', updateModel);
   fatInput.addEventListener('input', updateModel);
   heartRateInput.addEventListener('input', updateModel);

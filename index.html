@@ -229,7 +229,53 @@
           <p id="node-explain-body"></p>
         </div>
         <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. Pyruvate can become lactate reversibly; lactate is reusable and can leave the muscle. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. Blue markers show oxygen entering and water leaving. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
-        <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. Blue markers show oxygen entering and water leaving; their density follows actual oxygen use, not the oxygen setting alone.</p>
+        <section class="shuttle-card" aria-labelledby="shuttle-heading">
+          <div class="shuttle-head">
+            <h3 id="shuttle-heading">Lactate is a shuttle, not a dead end</h3>
+            <p>Lactate made by glycolytic fibres can travel in blood and be taken up by the heart or oxidative fibres, where it is converted back to pyruvate and oxidised. The liver can also recycle lactate to glucose; that whole-body loop is a separate view.</p>
+          </div>
+          <div class="shuttle-scroll">
+            <svg class="shuttle" viewBox="0 0 900 190" role="img" aria-labelledby="shuttle-title shuttle-desc">
+              <title id="shuttle-title">The lactate shuttle</title>
+              <desc id="shuttle-desc">Glycolytic muscle produces lactate, which enters the blood and is taken up by the heart or oxidative fibres. There it is converted back to pyruvate and oxidised in the mitochondria to make ATP.</desc>
+              <defs>
+                <marker id="shuttle-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#b3566b"></path>
+                </marker>
+                <marker id="shuttle-atp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8f5a"></path>
+                </marker>
+              </defs>
+              <g class="shuttle-node shuttle-muscle">
+                <rect x="20" y="40" width="200" height="102" rx="14"></rect>
+                <text class="shuttle-node-title" x="120" y="70">Glycolytic fibre</text>
+                <text class="shuttle-node-sub" x="120" y="94">pyruvate → lactate</text>
+                <text class="shuttle-node-sub" x="120" y="116">lactate out</text>
+              </g>
+              <path class="shuttle-flow" d="M 220 91 H 306" marker-end="url(#shuttle-arrow)"></path>
+              <text class="shuttle-arrow-label" x="263" y="78">lactate</text>
+              <g class="shuttle-node shuttle-blood">
+                <rect x="310" y="48" width="170" height="86" rx="43"></rect>
+                <text class="shuttle-node-title" x="395" y="82">Blood</text>
+                <text class="shuttle-node-sub" x="395" y="104">lactate</text>
+              </g>
+              <path class="shuttle-flow" d="M 480 91 H 556" marker-end="url(#shuttle-arrow)"></path>
+              <text class="shuttle-arrow-label" x="518" y="78">uptake</text>
+              <g class="shuttle-node shuttle-oxidative">
+                <rect x="560" y="34" width="220" height="114" rx="14"></rect>
+                <text class="shuttle-node-title" x="670" y="64">Heart / oxidative fibre</text>
+                <text class="shuttle-node-sub" x="670" y="88">lactate → pyruvate</text>
+                <text class="shuttle-node-sub" x="670" y="110">→ mitochondria → ATP</text>
+              </g>
+              <path class="shuttle-atp-flow" d="M 780 91 H 812" marker-end="url(#shuttle-atp-arrow)"></path>
+              <g class="shuttle-node shuttle-atp">
+                <rect x="816" y="76" width="64" height="30" rx="15"></rect>
+                <text class="shuttle-node-title" x="848" y="95">ATP</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+        <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. Blue markers show oxygen entering and water leaving; their density follows actual oxygen use, not the runner's capacity alone.</p>
         <p class="map-note">The smaller bar splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly. Every illustrative time unit (about one second), the sources emit labelled packets with the ATP they made during that unit. Packet amounts are per unit time, not per fuel molecule; together they sum to the ATP demand for that unit.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
@@ -239,13 +285,6 @@
           <p class="view-note" id="view-note" aria-live="polite">Steady state: storage and fatigue are held constant. The runner's ATP demand sets the flux; oxygen and fuel supply meet it within their capacities.</p>
         </div>
         <div class="story-model">
-          <div class="model-sliders">
-            <div class="slider-row">
-              <label for="oxygen">Oxygen</label>
-              <input class="oxygen-slider" type="range" id="oxygen" min="0" max="100" step="1" value="100" aria-describedby="mix-note">
-              <output class="slider-value" id="oxygen-value" for="oxygen">100% of max</output>
-            </div>
-          </div>
           <div class="fuel-mix">
             <div class="mix-bar" aria-hidden="true">
               <span class="mix-carb" id="mix-carb" style="width: 44%"></span>
@@ -324,7 +363,7 @@
           <label class="check-row"><input type="checkbox" id="o2-source"> Derive oxygen from heart rate and stroke volume</label>
           <p class="physio-readout" id="physio-readout">Cardiac output 16.0 L/min · O₂ delivery 3.2 L/min · VO₂ 2.4 L/min · supply 100% of demand</p>
         </details>
-        <p class="story-note" id="mix-note">Toy model: pace sets stride speed and the carb–fat split. Lower oxygen shifts ATP production toward carbohydrate; that oxygen-limited part is included in the carbohydrate share. Illustrative, not a measurement.</p>
+        <p class="story-note" id="mix-note">Toy model: pace sets stride speed and the carb–fat split. Oxygen capacity is treated as a fixed runner trait; demand above that capacity is assigned to carbohydrate and counted as oxygen-limited. Illustrative, not a measurement.</p>
         <p class="story-note time-only" id="duration-note">Duration is a toy estimate for the target pace from a fixed anaerobic reserve and the current glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>
         <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
         <div class="story-controls">

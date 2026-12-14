@@ -46,7 +46,7 @@ values change over time.
 | Layer | Contains | Role |
 |---|---|---|
 | **Task and environment** | target speed, goal distance, gradient, altitude, temperature | what the athlete is trying to do |
-| **Athlete state** | body mass, glycogen, fat, training status, haemoglobin | starting reserves and capacities |
+| **Athlete state** | body mass, glycogen, fat, training status, oxygen capacity, haemoglobin | starting reserves and capacities |
 | **Physiology** | heart rate, stroke volume, cardiac output, O₂ content and delivery, a-vO₂ difference | oxygen transport chain |
 | **Control** | pacing mode, controller gain, actual speed | protective pacing (hypothesis) |
 | **Metabolism and output** | ATP demand, aerobic/anaerobic ATP, fuel mix, glycogen remaining, fatigue, duration | what emerges |
@@ -78,6 +78,7 @@ existing values into the model object; later stages add parameters.
 | glycogen | state | % of full | 100 | 2 | nominal full store ≈ 500 g CHO |
 | fat store | state | % of full | 100 | 2 | nominal ≈ 15 kg; rarely limiting |
 | training status | input | 0–1 | 0.5 | 5 | shifts capacity and fat oxidation |
+| oxygen capacity | input | 0–1 | 1 | 1 | fixed fraction of maximal demand; a runner trait |
 | haemoglobin | input | g/L | 150 | 5 | later; sets O₂ content |
 
 ### Physiology
@@ -92,8 +93,7 @@ existing values into the model object; later stages add parameters.
 | a-vO₂ difference | input | mL/L | 150 | 3 | Fick principle |
 | VO₂ | derived | L/min | — | 3 | cardiac output × a-vO₂ difference / 1000 |
 | O₂ source | input | mode | override | 3 | `override` or `physiology` |
-| O₂ override | input | % of maximal demand | 100 | 1 | the quick-view oxygen slider |
-| O₂ capacity | derived | 0–1 | — | 3 | override or VO₂ / maximal demand |
+| O₂ capacity | derived | 0–1 | — | 3 | athlete trait or VO₂ / maximal demand |
 | O₂ supply fraction | derived | 0–1 | — | 3 | min(1, VO₂ / current demand) |
 
 ### Control
@@ -262,10 +262,13 @@ difference is the control law**, so the comparison isolates pacing.
   shows that lactate formation is reversible and can regenerate NAD⁺, and that
   lactate can leave the muscle and be reused. No lactate concentration or
   production/clearance balance is modelled yet.
+- A lactate shuttle inset shows glycolytic muscle → blood → heart/oxidative
+  fibre → pyruvate → ATP. It is schematic; the liver/glucose Cori cycle is
+  mentioned but not drawn.
 - Blue markers show oxygen entering from the top and water leaving to the right.
   Marker density and line width follow actual oxygen use
-  (`min(pace, oxygen capacity)`), so raising the oxygen slider beyond demand does
-  not inflate the stream.
+  (`min(pace, oxygen capacity)`), so the stream follows use rather than the
+  athlete's capacity alone.
 - The map uses a discrete emission clock of one illustrative time unit (1 s).
   Each unit, the sources emit labelled packets with the ATP made during that
   unit: glycolysis gets `total × carb × 2/30`, and the mitochondrion gets the
@@ -295,7 +298,6 @@ difference is the control law**, so the comparison isolates pacing.
 ### Quick view
 
 - target pace
-- oxygen override
 - pacing mode switch
 - Start / Reset
 - elapsed time and distance
@@ -329,9 +331,10 @@ difference is the control law**, so the comparison isolates pacing.
 - fatigue and limiting factor
 - status (running / crashed / finished)
 
-The oxygen slider is disabled while the physiology source is active. It then
-displays the derived capacity (% of maximal demand), while the readout shows the
-supply fraction relative to current demand.
+Oxygen capacity is not exposed as a pacing control. By default it is a fixed
+athlete trait; the hidden advanced option can derive it from heart rate and
+stroke volume. The readout shows the resulting supply fraction relative to
+current demand.
 
 The controlled mode carries a visible "hypothesis" badge.
 
