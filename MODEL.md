@@ -235,8 +235,9 @@ difference is the control law**, so the comparison isolates pacing.
 ### Map
 
 - The ATP/ADP tank is a fast potential buffer at the bend, not a fuel store.
-- Glycolysis contributes a small substrate-level ATP flux directly to the tank;
-  this connection appears with the pathway details.
+- Glycolysis contributes a small substrate-level ATP flux directly to the tank.
+  The glycolysis node and branch stay visible in the simple view; the other
+  pathway steps remain behind the details toggle.
 - The picture uses one shared ATP/ADP pool; cytosolic and mitochondrial pools
   are linked by shuttles in reality.
 - A demand pipe from the tank to the runner widens with actual speed; its width

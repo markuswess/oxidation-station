@@ -152,8 +152,8 @@ p { line-height: 1.6; }
 .scene .pathway-pill { fill: var(--blue); stroke: #7fa8c4; stroke-width: 1.5; }
 .scene .pill-title { fill: var(--ink); text-anchor: middle; font-size: 11.5px; font-weight: 650; }
 .scene .local-atp { fill: #2e7d4f; }
-.scene .local-atp-label { fill: #2e7d4f; font-size: 9px; }
-.scene .glycolysis-atp { fill: none; stroke: #2e7d4f; stroke-width: 1.6; stroke-dasharray: 4 5; opacity: .8; }
+.scene .local-atp-label { fill: #2e7d4f; font-size: 9.5px; }
+.scene .glycolysis-atp { fill: none; stroke: #2e7d4f; stroke-width: 1.8; stroke-dasharray: 4 5; opacity: .85; }
 .scene .tca-loop { fill: #f7f4fb; stroke: #8f74b8; stroke-width: 2; stroke-dasharray: 4 3; }
 .scene .tca-label { fill: #62527c; text-anchor: middle; font-size: 8.5px; font-weight: 650; }
 .scene .merge-arrow { fill: none; stroke: #8f74b8; stroke-width: 1.8; }

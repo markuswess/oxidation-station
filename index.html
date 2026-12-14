@@ -22,7 +22,7 @@
         <div class="diagram-scroll">
           <svg id="scene" class="scene" viewBox="0 125 1000 400" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP from the mitochondrial ATP/ADP pool travels down to a running stick figure; a brain/pacing control at the runner sets the demand. Intermediate pathway steps are hidden.</desc>
+            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Glycolysis adds a little ATP directly to the pool. Oxygen enters and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8fb0"></path>
@@ -61,7 +61,13 @@
                 <text class="carrier-label" x="502" y="240">electron carriers</text>
               </g>
 
-              <g class="is-hidden" aria-hidden="true" data-detail="fuel">
+              <g>
+                <g>
+                  <rect class="pathway-pill" x="212" y="172" width="88" height="32" rx="9"></rect>
+                  <text class="pill-title" x="256" y="192">Glycolysis</text>
+                </g>
+                <circle class="local-atp" cx="304" cy="188" r="3.5"></circle>
+                <text class="local-atp-label" x="312" y="190">a little ATP</text>
                 <path class="glycolysis-atp" d="M 304 188 C 330 168 380 166 450 166 C 520 166 580 170 620 230 C 636 255 646 268 650 278"></path>
               </g>
 
@@ -72,15 +78,9 @@
 
               <g class="is-hidden" aria-hidden="true" data-detail="fuel">
                 <g>
-                  <rect class="pathway-pill" x="212" y="172" width="88" height="32" rx="9"></rect>
-                  <text class="pill-title" x="256" y="192">Glycolysis</text>
-                </g>
-                <g>
                   <rect class="pathway-pill" x="312" y="198" width="84" height="34" rx="9"></rect>
                   <text class="pill-title" x="354" y="220">Pyruvate</text>
                 </g>
-                <circle class="local-atp" cx="304" cy="188" r="3.5"></circle>
-                <text class="local-atp-label" x="312" y="190">a little ATP</text>
               </g>
 
               <g class="is-hidden" aria-hidden="true" data-detail="fat">
@@ -159,7 +159,7 @@
             </g>
           </svg>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; its ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the intermediate steps.</p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; glycolysis adds a little ATP directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
             <button type="button" id="view-steady" aria-pressed="true">Steady state</button>
