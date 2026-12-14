@@ -8,6 +8,15 @@
   const DEMAND_DOTS = 6;
   const O2_DOTS = 8;
   const WATER_DOTS = 5;
+  // Toy lactate balance. Rates and levels are relative and illustrative.
+  const LACTATE_BASE_PRODUCTION = 0.12;
+  const LACTATE_GLYCOLYTIC_GAIN = 0.45;
+  const LACTATE_ANAEROBIC_GAIN = 0.45;
+  const LACTATE_CLEARANCE_BASE = 0.45;
+  const LACTATE_CLEARANCE_O2_GAIN = 0.35;
+  const LACTATE_TAU_S = 6; // animation seconds
+  const LACTATE_RATE_SCALE = 0.8;
+  const LACTATE_DIFF_EPS = 0.02;
   // Discrete emission clock. Each time unit, every process emits a packet with
   // the ATP it made during that unit. The absolute scale is illustrative; the
   // relative amounts follow the current pace and fuel mix.
@@ -93,6 +102,11 @@
   const sourceGlyc = document.getElementById('source-glyc');
   const sourceMito = document.getElementById('source-mito');
   const sourceLabel = document.getElementById('source-label');
+  const lactateProductionEl = document.getElementById('lactate-production');
+  const lactateClearanceEl = document.getElementById('lactate-clearance');
+  const lactateLevelEl = document.getElementById('lactate-level');
+  const lactateTrendEl = document.getElementById('lactate-trend');
+  const lactateStatusEl = document.getElementById('lactate-status');
   const sceneDesc = document.getElementById('scene-desc');
   const bob = document.getElementById('bob');
   const flows = {
@@ -154,6 +168,11 @@
     clock: 0,
     glycCredit: 0,
     packets: [],
+  };
+
+  const lactate = {
+    level: 0,
+    initialized: false,
   };
 
   const carrierHost = document.getElementById('carrier-dots');
@@ -383,6 +402,12 @@
     carbMapPct.textContent = `${carbPct}% of ATP`;
     fatMapPct.textContent = `${fatPct}% of ATP`;
     setSourceSplit(carb);
+    if (!lactate.initialized) {
+      lactate.level = lactateEquilibrium(derived);
+      lactate.initialized = true;
+    }
+    if (state.reduced) lactate.level = lactateEquilibrium(derived);
+    updateLactateUI(derived);
     anaerobicFill.style.transform = `scaleX(${oxygenLimited.toFixed(2)})`;
     anaerobicSummary.textContent = `Oxygen-limited ${limitedPct}%`;
 
@@ -487,6 +512,67 @@
     sourceMito.setAttribute('width', (SOURCE_WIDTH - glycWidth - 1).toFixed(1));
     const glycPct = Math.round(glycolyticShare * 100);
     sourceLabel.textContent = `Glycolysis ${glycPct}% · Mitochondria ${100 - glycPct}%`;
+  }
+
+  function lactateTerms(derived) {
+    const glycolyticLoad = derived.pace * derived.carb;
+    const production = LACTATE_BASE_PRODUCTION
+      + LACTATE_GLYCOLYTIC_GAIN * glycolyticLoad
+      + LACTATE_ANAEROBIC_GAIN * derived.anaerobicLoad;
+    const clearanceCapacity = LACTATE_CLEARANCE_BASE
+      + LACTATE_CLEARANCE_O2_GAIN * derived.oxygen;
+    return { production, clearanceCapacity };
+  }
+
+  function lactateEquilibrium(derived) {
+    const { production, clearanceCapacity } = lactateTerms(derived);
+    return Math.min(1, production / clearanceCapacity);
+  }
+
+  function setLactateBar(element, value) {
+    const clamped = Math.min(1, Math.max(0, value));
+    element.style.transform = `scaleX(${clamped.toFixed(3)})`;
+  }
+
+  function updateLactateUI(derived) {
+    const { production, clearanceCapacity } = lactateTerms(derived);
+    const clearance = clearanceCapacity * lactate.level;
+    setLactateBar(lactateProductionEl, production / LACTATE_RATE_SCALE);
+    setLactateBar(lactateClearanceEl, clearance / LACTATE_RATE_SCALE);
+    setLactateBar(lactateLevelEl, lactate.level);
+
+    const diff = production - clearance;
+    let trend = '↔ stable';
+    let trendKey = 'stable';
+    let status = 'Production ≈ clearance — lactate stable';
+    if (diff > LACTATE_DIFF_EPS) {
+      trend = '↑ rising';
+      trendKey = 'rising';
+      status = 'Production exceeds clearance — lactate rising';
+    } else if (diff < -LACTATE_DIFF_EPS) {
+      trend = '↓ falling';
+      trendKey = 'falling';
+      status = 'Clearance exceeds production — lactate falling';
+    }
+    lactateTrendEl.textContent = trend;
+    lactateTrendEl.dataset.trend = trendKey;
+    if (lactateStatusEl.textContent !== status) lactateStatusEl.textContent = status;
+  }
+
+  function stepLactate(dtSeconds) {
+    const speed = sim.status === 'ready' ? model.task.targetSpeed : sim.actualSpeed;
+    const derived = deriveAtSpeed(model, speed, sim.glycogen, sim.reserve);
+    if (!lactate.initialized) {
+      lactate.level = lactateEquilibrium(derived);
+      lactate.initialized = true;
+    }
+    const { production, clearanceCapacity } = lactateTerms(derived);
+    const clearance = clearanceCapacity * lactate.level;
+    lactate.level = Math.min(
+      1,
+      Math.max(0, lactate.level + ((production - clearance) / LACTATE_TAU_S) * dtSeconds),
+    );
+    updateLactateUI(derived);
   }
 
   function spawnPacket(label, kind, path, length, offset) {
@@ -792,6 +878,7 @@
       || sim.status === 'finished'
       || sim.status === 'timeout';
     if (!frozen) {
+      stepLactate(delta / 1000);
       emission.clock += delta;
       while (emission.clock >= EMISSION_UNIT_MS) {
         emission.clock -= EMISSION_UNIT_MS;
@@ -936,6 +1023,8 @@
       clearPackets();
       state.playing = false;
       state.phase = 0.12;
+      lactate.level = lactateEquilibrium(derive(model));
+      updateLactateUI(model.derived);
       render(state.phase, state.flowPhase);
       pauseBtn.disabled = true;
       pauseBtn.textContent = 'Paused';

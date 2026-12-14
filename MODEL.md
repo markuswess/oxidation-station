@@ -116,6 +116,9 @@ existing values into the model object; later stages add parameters.
 | glycogen remaining | state | % | 100 | 2 | depletes during a run |
 | anaerobic reserve | state | % | 100 | 4 | finite capacity above the aerobic ceiling |
 | fatigue | derived | 0–1 | — | 4 | combined signal |
+| relative blood lactate | state | 0–1 | — | 4 | toy production/clearance pool |
+| lactate production | derived | relative | — | 4 | base + glycolytic load + anaerobic load |
+| lactate clearance | derived | relative | — | 4 | clearance capacity × relative blood lactate |
 | energy charge | derived | 0–1 | — | 4 | ATP/ADP potential indicator, 1 − 0.15 × speed − 0.25 × anaerobic load |
 | elapsed time | state | min | 0 | 4 | accelerated simulation clock |
 | distance covered | state | km | 0 | 4 | integrates actual speed |
@@ -265,6 +268,16 @@ difference is the control law**, so the comparison isolates pacing.
 - A lactate shuttle inset shows glycolytic muscle → blood → heart/oxidative
   fibre → pyruvate → ATP. It is schematic; the liver/glucose Cori cycle is
   mentioned but not drawn.
+- A lactate balance panel shows relative blood lactate from production versus
+  clearance, using a first-order toy model:
+  `glycolytic load = pace × carb`;
+  `production = 0.12 + 0.45 × glycolytic load + 0.45 × anaerobic load`;
+  `clearance capacity = 0.45 + 0.35 × oxygen capacity`;
+  `clearance = clearance capacity × relative blood lactate`;
+  `dL/dt = (production − clearance) / 6 s`.
+  Bars are scaled to 0.8 and the blood-lactate level is relative (0–1), not
+  mmol/L. The panel is illustrative: it omits lactate transport delays, Cori
+  cycle dynamics, acidosis, and individual calibration.
 - Blue markers show oxygen entering from the top and water leaving to the right.
   Marker density and line width follow actual oxygen use
   (`min(pace, oxygen capacity)`), so the stream follows use rather than the

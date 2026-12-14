@@ -275,6 +275,33 @@
             </svg>
           </div>
         </section>
+        <section class="lactate-balance" aria-labelledby="lactate-balance-heading">
+          <div class="lactate-head">
+            <h3 id="lactate-balance-heading">Lactate balance</h3>
+            <p>Production and clearance set the relative blood lactate level. Move Pace to see the balance shift.</p>
+          </div>
+          <div class="lactate-grid">
+            <div class="lactate-rates">
+              <div class="lactate-row">
+                <span class="lactate-label">Production</span>
+                <span class="lactate-track"><span class="lactate-fill lactate-production" id="lactate-production"></span></span>
+              </div>
+              <div class="lactate-row">
+                <span class="lactate-label">Clearance</span>
+                <span class="lactate-track"><span class="lactate-fill lactate-clearance" id="lactate-clearance"></span></span>
+              </div>
+            </div>
+            <div class="lactate-level">
+              <div class="lactate-level-head">
+                <span class="lactate-label">Blood lactate (relative)</span>
+                <strong class="lactate-trend" id="lactate-trend" data-trend="stable">↔ stable</strong>
+              </div>
+              <div class="lactate-gauge" aria-hidden="true"><span class="lactate-level-fill" id="lactate-level"></span></div>
+              <p class="lactate-status" id="lactate-status" aria-live="polite">Production ≈ clearance — stable</p>
+            </div>
+          </div>
+          <p class="lactate-note">Toy balance: production rises with glycolytic flux and anaerobic load; clearance is a first-order process scaled by oxygen capacity. Relative units, not mmol/L; illustrative, not a measurement.</p>
+        </section>
         <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. Blue markers show oxygen entering and water leaving; their density follows actual oxygen use, not the runner's capacity alone.</p>
         <p class="map-note">The smaller bar splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly. Every illustrative time unit (about one second), the sources emit labelled packets with the ATP they made during that unit. Packet amounts are per unit time, not per fuel molecule; together they sum to the ATP demand for that unit.</p>
         <div class="view-bar">
