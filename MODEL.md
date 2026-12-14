@@ -173,6 +173,9 @@ controlled speed    = target speed × (1 − controller gain × fatigue)
 energy charge       = clamp(1 − 0.15 × speed − 0.25 × anaerobic load, 0.1, 1)
 ATP share label     = energy charge
 glycolytic share    = carb share × 2/30               (illustrative)
+ATP per time unit   = round(60 × speed)               (illustrative)
+glycolytic ATP/unit = ATP per time unit × glycolytic share
+mito ATP/unit       = ATP per time unit − glycolytic ATP/unit
 demand casing width = 10 + 14 × actual speed         (illustrative)
 demand flow width   = 3 + 6 × actual speed
 fuel flow width     = 2 + 6 × fuel share
@@ -244,8 +247,8 @@ difference is the control law**, so the comparison isolates pacing.
   a fast buffer, not a fuel store. The displayed share is illustrative; the real
   ratio is tightly buffered and compartmentalized.
 - Glycolysis contributes 2 ATP net per glucose directly to the pool via a small
-  branch; two markers travel that branch. The detailed text also notes the
-  2 NADH.
+  branch; its per-unit ATP packet travels that branch. The detailed text also
+  notes the 2 NADH.
 - The picture uses one shared ATP/ADP pool; cytosolic and mitochondrial pools
   are linked by shuttles in reality.
 - A second bar beside the pool splits ATP output by source. The glycolytic share
@@ -254,13 +257,19 @@ difference is the control law**, so the comparison isolates pacing.
   the fuel boxes.
 - The current carb/fat share of ATP is written beside the fuel pipes, below the
   fuel boxes.
+- The map uses a discrete emission clock of one illustrative time unit (1 s).
+  Each unit, the sources emit labelled packets with the ATP made during that
+  unit: glycolysis gets `total × carb × 2/30`, and the mitochondrion gets the
+  remainder. Packet amounts are per time unit, not per fuel molecule; the
+  absolute scale (`ATP_PER_UNIT_MAX = 60`) is illustrative. Fractional
+  glycolytic ATP is carried forward so the average share is preserved.
 - A demand pipe from the pool to the runner widens with actual speed; its width
   is an illustrative demand cue, not a measured conductance.
 - The pace slider sits with the brain/pacing box at the runner; the box is
   labelled a hypothesis.
-- Flow markers move at a constant speed. Demand is conveyed by marker density,
-  parallel lanes, and pipe width, not by marker speed. The runner's cadence
-  still follows pace.
+- Demand and carrier markers move at a constant speed. Demand is conveyed by
+  marker density, parallel lanes, and pipe width, not by marker speed. The
+  runner's cadence still follows pace.
 - The energy charge is demand-driven; the slow reserves are shown separately in
   the Over time view when it is enabled.
 - Fuels, pathway nodes, and pipes use distinct colours: carbs pink, fat amber,

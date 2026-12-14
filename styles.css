@@ -183,6 +183,12 @@ p { line-height: 1.6; }
 .scene .tank-track { fill: #e3ece6; }
 .scene .tank-atp { fill: #2e7d4f; }
 .scene .tank-adp { fill: #c2603a; }
+.scene .atp-packet-bg { fill: #fff; stroke-width: 1.3; }
+.scene .atp-packet-text { fill: #2e7d4f; text-anchor: middle; font-size: 8.5px; font-weight: 650; }
+.scene .packet-glyc .atp-packet-bg { stroke: #2e7d4f; }
+.scene .packet-glyc .atp-packet-text { fill: #2e7d4f; }
+.scene .packet-mito .atp-packet-bg { stroke: #2e7d4f; }
+.scene .packet-mito .atp-packet-text { fill: #2e7d4f; }
 .scene .demand-casing { fill: none; stroke: url(#demand-gradient); stroke-width: 16; stroke-linecap: round; opacity: .16; }
 .scene .demand-pipe { fill: none; stroke: url(#demand-gradient); stroke-width: 4; stroke-dasharray: 5 6; opacity: .55; }
 .scene .demand-label { fill: #a94f2e; text-anchor: middle; font-size: 9px; }

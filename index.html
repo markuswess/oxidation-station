@@ -108,13 +108,11 @@
               <text class="o2-label" x="760" y="324">H₂O</text>
 
               <!-- ATP leaves the mitochondrion and enters the pool -->
-              <path class="atp-path" id="atp-path" d="M 520 400 C 505 415 500 422 500 430"></path>
-              <g id="atp-dots"></g>
-              <text class="scene-label" x="530" y="414">ATP</text>
+              <path class="atp-path" id="atp-path" d="M 555 400 C 592 406 618 424 618 450 C 618 472 608 480 590 470"></path>
+              <text class="scene-label" x="535" y="420">ATP</text>
 
               <!-- glycolysis ATP runs down the left side into the pool -->
               <path class="glycolysis-atp" id="glycolysis-path" d="M 244 214 C 265 260 255 330 255 400 C 255 445 330 458 438 458"></path>
-              <g id="glycolysis-dots"></g>
 
               <!-- ATP / ADP pool -->
               <g id="atp-tank">
@@ -133,6 +131,9 @@
                 <text class="tank-sub" x="500" y="484">ATP share</text>
               </g>
 
+              <!-- discrete ATP packets emitted by each process -->
+              <g id="atp-packets" aria-hidden="true"></g>
+
               <!-- demand from pool down to the runner -->
               <path class="demand-casing" id="demand-casing" d="M 500 494 L 500 534"></path>
               <path class="demand-pipe" id="demand-path" d="M 500 494 L 500 534"></path>
@@ -144,16 +145,16 @@
               <g id="source-split">
                 <defs>
                   <clipPath id="source-clip">
-                    <rect x="620" y="410" width="180" height="10" rx="2"></rect>
+                    <rect x="650" y="410" width="180" height="10" rx="2"></rect>
                   </clipPath>
                 </defs>
-                <text class="source-title" x="710" y="402">ATP sources</text>
-                <rect class="source-track" x="620" y="410" width="180" height="10" rx="2"></rect>
+                <text class="source-title" x="740" y="402">ATP sources</text>
+                <rect class="source-track" x="650" y="410" width="180" height="10" rx="2"></rect>
                 <g clip-path="url(#source-clip)">
-                  <rect class="source-glyc" id="source-glyc" x="620" y="410" width="6" height="10"></rect>
-                  <rect class="source-mito" id="source-mito" x="627" y="410" width="173" height="10"></rect>
+                  <rect class="source-glyc" id="source-glyc" x="650" y="410" width="6" height="10"></rect>
+                  <rect class="source-mito" id="source-mito" x="657" y="410" width="173" height="10"></rect>
                 </g>
-                <text class="source-label" id="source-label" x="710" y="438">Glycolysis 3% · Mitochondria 97%</text>
+                <text class="source-label" id="source-label" x="740" y="438">Glycolysis 3% · Mitochondria 97%</text>
               </g>
 
               <line class="ground" x1="430" y1="704" x2="570" y2="704"></line>
@@ -205,8 +206,9 @@
             </g>
           </svg>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
-        <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. The smaller bar beside it splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly.</p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
+        <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative.</p>
+        <p class="map-note">The smaller bar splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly. Every illustrative time unit (about one second), the sources emit labelled packets with the ATP they made during that unit. Packet amounts are per unit time, not per fuel molecule; together they sum to the ATP demand for that unit.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
             <button type="button" id="view-steady" aria-pressed="true">Steady state</button>

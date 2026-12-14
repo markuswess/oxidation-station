@@ -5,8 +5,15 @@
   // phase value, so pausing and reduced motion stay simple.
   const BASE_LOOP_MS = 1400;
   const MIN_LOOP_MS = 800;
-  const ATP_DOTS = 8;
   const DEMAND_DOTS = 6;
+  // Discrete emission clock. Each time unit, every process emits a packet with
+  // the ATP it made during that unit. The absolute scale is illustrative; the
+  // relative amounts follow the current pace and fuel mix.
+  const EMISSION_UNIT_MS = 1000;
+  const ATP_PER_UNIT_MAX = 60; // ATP per time unit at 100% pace, illustrative
+  const GLUCOSE_ATP = 30;
+  const GLYCOLYSIS_ATP = 2;
+  const PACKET_TRAVEL_MS = 1700;
   const O2_DEMAND_MAX = 4; // L/min at 100% pace, illustrative
   const MAX_SPEED_KMH = 20; // speed at 100% pace, illustrative
   const TIME_LIMIT_MIN = 240;
@@ -67,7 +74,7 @@
   const o2Flows = document.querySelectorAll('.o2-flow');
 
   const atpPath = document.getElementById('atp-path');
-  const atpDots = document.getElementById('atp-dots');
+  const atpPacketsHost = document.getElementById('atp-packets');
   const tankAtp = document.getElementById('tank-atp');
   const tankAdp = document.getElementById('tank-adp');
   const demandPipe = document.getElementById('demand-path');
@@ -75,7 +82,6 @@
   const demandPulseEl = document.getElementById('demand-pulse');
   const demandDotsHost = document.getElementById('demand-dots');
   const glycolysisPath = document.getElementById('glycolysis-path');
-  const glycolysisDotsHost = document.getElementById('glycolysis-dots');
   const sourceGlyc = document.getElementById('source-glyc');
   const sourceMito = document.getElementById('source-mito');
   const sourceLabel = document.getElementById('source-label');
@@ -95,15 +101,6 @@
     { shoulder: document.getElementById('arm-b'), elbow: document.getElementById('arm-b-lower'), offset: Math.PI },
   ];
 
-  const dots = [];
-  for (let i = 0; i < ATP_DOTS; i++) {
-    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    dot.setAttribute('class', 'atp-dot');
-    dot.setAttribute('r', '5');
-    atpDots.appendChild(dot);
-    dots.push(dot);
-  }
-
   const demandDots = [];
   for (let i = 0; i < DEMAND_DOTS; i++) {
     const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -111,15 +108,6 @@
     dot.setAttribute('r', '4');
     demandDotsHost.appendChild(dot);
     demandDots.push(dot);
-  }
-
-  const glycolysisDots = [];
-  for (let i = 0; i < 2; i++) {
-    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    dot.setAttribute('class', 'atp-dot');
-    dot.setAttribute('r', '3');
-    glycolysisDotsHost.appendChild(dot);
-    glycolysisDots.push(dot);
   }
 
   const atpLength = atpPath.getTotalLength();
@@ -131,8 +119,14 @@
   // The ATP/ADP bar uses fixed SVG geometry; keep these in step with index.html.
   const TANK_X = 440;
   const TANK_WIDTH = 120;
-  const SOURCE_X = 620;
+  const SOURCE_X = 650;
   const SOURCE_WIDTH = 180;
+
+  const emission = {
+    clock: 0,
+    glycCredit: 0,
+    packets: [],
+  };
 
   const carrierHost = document.getElementById('carrier-dots');
   const carriers = [];
@@ -478,13 +472,98 @@
 
   function setSourceSplit(carb) {
     // About 2 of the ~30 ATP per glucose come from glycolysis; fat adds none.
-    const glycolyticShare = carb * (2 / 30);
+    const glycolyticShare = carb * (GLYCOLYSIS_ATP / GLUCOSE_ATP);
     const glycWidth = SOURCE_WIDTH * glycolyticShare;
     sourceGlyc.setAttribute('width', glycWidth.toFixed(1));
     sourceMito.setAttribute('x', (SOURCE_X + glycWidth + 1).toFixed(1));
     sourceMito.setAttribute('width', (SOURCE_WIDTH - glycWidth - 1).toFixed(1));
     const glycPct = Math.round(glycolyticShare * 100);
     sourceLabel.textContent = `Glycolysis ${glycPct}% · Mitochondria ${100 - glycPct}%`;
+  }
+
+  function spawnPacket(label, kind, path, length, offset) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const width = 12 + label.length * 5.2;
+    const height = 14;
+    const group = document.createElementNS(NS, 'g');
+    group.setAttribute('class', `atp-packet ${kind}`);
+
+    const bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('class', 'atp-packet-bg');
+    bg.setAttribute('x', (-width / 2).toFixed(1));
+    bg.setAttribute('y', (-height / 2).toFixed(1));
+    bg.setAttribute('width', width.toFixed(1));
+    bg.setAttribute('height', String(height));
+    bg.setAttribute('rx', String(height / 2));
+
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('class', 'atp-packet-text');
+    text.setAttribute('x', '0');
+    text.setAttribute('y', '3.2');
+    text.textContent = label;
+
+    group.appendChild(bg);
+    group.appendChild(text);
+    group.style.opacity = '0';
+    atpPacketsHost.appendChild(group);
+
+    emission.packets.push({ el: group, path, length, offset, age: 0 });
+  }
+
+  function stepEmission() {
+    const speed = sim.status === 'ready' ? model.task.targetSpeed : sim.actualSpeed;
+    const carb = deriveAtSpeed(model, speed, sim.glycogen, sim.reserve).carb;
+    const totalAtp = Math.round(ATP_PER_UNIT_MAX * speed);
+    if (totalAtp <= 0) return;
+
+    // Glycolysis is a small share, so keep a fractional credit and emit whole
+    // ATP packets only when the credit crosses an integer.
+    const glycShare = carb * (GLYCOLYSIS_ATP / GLUCOSE_ATP);
+    emission.glycCredit += totalAtp * glycShare;
+    const glycAtp = Math.floor(emission.glycCredit);
+    emission.glycCredit -= glycAtp;
+    const mitoAtp = totalAtp - glycAtp;
+
+    if (glycAtp > 0) {
+      spawnPacket(`+${glycAtp} ATP`, 'packet-glyc', glycolysisPath, glycolysisLength, -4);
+    }
+    if (mitoAtp > 0) {
+      spawnPacket(`+${mitoAtp} ATP`, 'packet-mito', atpPath, atpLength, 4);
+    }
+  }
+
+  function updatePackets(deltaMs) {
+    for (let i = emission.packets.length - 1; i >= 0; i--) {
+      const packet = emission.packets[i];
+      packet.age += deltaMs;
+      const progress = packet.age / PACKET_TRAVEL_MS;
+      if (progress >= 1) {
+        packet.el.remove();
+        emission.packets.splice(i, 1);
+        continue;
+      }
+      const distance = progress * packet.length;
+      const point = packet.path.getPointAtLength(distance);
+      const ahead = packet.path.getPointAtLength(Math.min(packet.length, distance + 1));
+      const dx = ahead.x - point.x;
+      const dy = ahead.y - point.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ox = (-dy / len) * packet.offset;
+      const oy = (dx / len) * packet.offset;
+      packet.el.setAttribute(
+        'transform',
+        `translate(${(point.x + ox).toFixed(1)} ${(point.y + oy).toFixed(1)})`,
+      );
+      const fade = Math.min(1, progress / 0.1, (1 - progress) / 0.16);
+      packet.el.style.opacity = fade.toFixed(2);
+    }
+  }
+
+  function clearPackets() {
+    emission.packets.forEach((packet) => packet.el.remove());
+    emission.packets = [];
+    emission.clock = 0;
+    emission.glycCredit = 0;
   }
 
   function updateRunUI() {
@@ -531,6 +610,7 @@
 
   function startRun() {
     if (sim.status !== 'ready' || state.reduced) return;
+    clearPackets();
     resetRunState();
     sim.status = 'running';
     setInputsLocked(true);
@@ -541,6 +621,7 @@
 
   function resetRun() {
     sim.status = 'ready';
+    clearPackets();
     resetRunState();
     setInputsLocked(false);
     syncRunButtons();
@@ -604,32 +685,6 @@
     bob.setAttribute('transform', `translate(0 ${bobY.toFixed(2)})`);
 
     const speed = sim.status === 'ready' ? model.task.targetSpeed : sim.actualSpeed;
-
-    // Supply stream: constant marker speed, more dots with demand.
-    const activeSupply = Math.min(ATP_DOTS, 2 + Math.round(6 * speed));
-    dots.forEach((dot, index) => {
-      if (index >= activeSupply) {
-        dot.style.opacity = '0';
-        return;
-      }
-      const position = (flowPhase + index / activeSupply) % 1;
-      const point = atpPath.getPointAtLength(position * atpLength);
-      dot.setAttribute('cx', point.x.toFixed(1));
-      dot.setAttribute('cy', point.y.toFixed(1));
-      const fadeIn = Math.min(1, position / 0.08);
-      const fadeOut = Math.min(1, (1 - position) / 0.16);
-      dot.style.opacity = Math.min(fadeIn, fadeOut).toFixed(2);
-    });
-
-    // Glycolysis contributes two ATP to the charge, so two markers travel its branch.
-    glycolysisDots.forEach((dot, index) => {
-      const position = (flowPhase + index / glycolysisDots.length) % 1;
-      const point = glycolysisPath.getPointAtLength(position * glycolysisLength);
-      dot.setAttribute('cx', point.x.toFixed(1));
-      dot.setAttribute('cy', point.y.toFixed(1));
-      const fade = Math.min(1, position / 0.1, (1 - position) / 0.1);
-      dot.style.opacity = fade.toFixed(2);
-    });
 
     // Demand stream: constant speed, more parallel lanes as the pipe widens.
     const lanes = 1 + Math.round(2 * speed);
@@ -695,6 +750,12 @@
       || sim.status === 'finished'
       || sim.status === 'timeout';
     if (!frozen) {
+      emission.clock += delta;
+      while (emission.clock >= EMISSION_UNIT_MS) {
+        emission.clock -= EMISSION_UNIT_MS;
+        stepEmission();
+      }
+      updatePackets(delta);
       state.phase = (state.phase + delta / loopMs()) % 1;
       state.flowPhase = (state.flowPhase + delta / 2600) % 1;
     }
@@ -721,10 +782,10 @@
     else stop();
   }
 
-  const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Glycolysis adds 2 ATP net directly, and the ATP/ADP pool sends ATP down to the runner. The brain/pacing control at the runner sets demand.';
-  const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
-  const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Glycolysis adds 2 ATP net directly to the pool. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
+  const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Every time unit, glycolysis and the mitochondrion emit labelled ATP packets. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand.';
+  const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
+  const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Every time unit, glycolysis and the mitochondrion emit labelled ATP packets. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
 
   function setDetails(shown) {
     detailsShown = shown;
@@ -759,6 +820,7 @@
     state.reduced = reduceQuery.matches;
     if (state.reduced) {
       stop();
+      clearPackets();
       state.playing = false;
       state.phase = 0.12;
       render(state.phase, state.flowPhase);
