@@ -23,7 +23,7 @@
         <div class="diagram-scroll">
           <svg id="scene" class="scene" viewBox="0 0 900 760" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat enter at the top and feed glycolysis, beta oxidation, and the TCA cycle inside a mitochondrion. Blue markers show oxygen entering from the top and water leaving to the right. ATP leaves the mitochondrion for the ATP/ADP pool, which sends a demand pipe down to the running stick figure. A brain/pacing control at the runner sets the pace.</desc>
+            <desc id="scene-desc">Carbohydrate and fat enter at the top and feed glycolysis, beta oxidation, and the TCA cycle inside a mitochondrion. Pyruvate can reversibly become lactate outside the mitochondrion; lactate can leave the muscle and be reused. Blue markers show oxygen entering from the top and water leaving to the right. ATP leaves the mitochondrion for the ATP/ADP pool, which sends a demand pipe down to the running stick figure. A brain/pacing control at the runner sets the pace.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#3d8fc0"></path>
@@ -36,6 +36,9 @@
               </marker>
               <marker id="step-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#9b86bd"></path>
+              </marker>
+              <marker id="lactate-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#b3566b"></path>
               </marker>
               <linearGradient id="demand-gradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#2e7d4f"></stop>
@@ -66,7 +69,7 @@
                 <rect class="pathway-pill pill-glycolysis" x="100" y="196" width="140" height="36" rx="9"></rect>
                 <text class="pill-title" x="170" y="218">Glycolysis</text>
                 <text class="local-atp-label" x="170" y="248">2 ATP net</text>
-                <circle class="local-atp" cx="244" cy="214" r="3.5"></circle>
+                <circle class="local-atp" cx="96" cy="214" r="3.5"></circle>
               </g>
 
               <path class="step-arrow" d="M 240 214 L 288 214" marker-end="url(#step-arrow)"></path>
@@ -81,6 +84,15 @@
                 <rect class="pathway-pill pill-pyruvate" x="290" y="196" width="100" height="34" rx="9"></rect>
                 <text class="pill-title" x="340" y="218">Pyruvate</text>
               </g>
+
+              <!-- reversible pyruvate / lactate branch -->
+              <path class="lactate-path" d="M 300 230 L 300 280" marker-start="url(#lactate-arrow)" marker-end="url(#lactate-arrow)"></path>
+              <text class="lactate-enzyme" x="312" y="260">LDH</text>
+              <g class="explain-node" data-explain="lactate" tabindex="0" role="button" aria-label="Pyruvate to lactate: show explanation">
+                <rect class="pathway-pill pill-lactate" x="210" y="288" width="110" height="36" rx="9"></rect>
+                <text class="pill-title" x="265" y="311">Lactate</text>
+              </g>
+              <text class="lactate-note" x="265" y="342">reversible · can leave muscle</text>
 
               <!-- detail: beta oxidation -->
               <g class="is-hidden explain-node" aria-hidden="true" data-detail="fat" data-explain="beta" tabindex="0" role="button" aria-label="Beta oxidation: show explanation">
@@ -115,7 +127,7 @@
               <text class="scene-label" x="535" y="420">ATP</text>
 
               <!-- glycolysis ATP runs down the left side into the pool -->
-              <path class="glycolysis-atp" id="glycolysis-path" d="M 244 214 C 265 260 255 330 255 400 C 255 445 330 458 438 458"></path>
+              <path class="glycolysis-atp" id="glycolysis-path" d="M 100 214 C 78 235 80 300 80 380 C 80 430 110 458 200 458 L 438 458"></path>
 
               <!-- ATP / ADP pool -->
               <g id="atp-tank" class="explain-node" data-explain="atp" tabindex="0" role="button" aria-label="ATP and ADP pool: show explanation">
@@ -216,7 +228,7 @@
           </div>
           <p id="node-explain-body"></p>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. Blue markers show oxygen entering and water leaving. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. Pyruvate can become lactate reversibly; lactate is reusable and can leave the muscle. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. Blue markers show oxygen entering and water leaving. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
         <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. Blue markers show oxygen entering and water leaving; their density follows actual oxygen use, not the oxygen setting alone.</p>
         <p class="map-note">The smaller bar splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly. Every illustrative time unit (about one second), the sources emit labelled packets with the ATP they made during that unit. Packet amounts are per unit time, not per fuel molecule; together they sum to the ATP demand for that unit.</p>
         <div class="view-bar">

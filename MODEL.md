@@ -257,6 +257,11 @@ difference is the control law**, so the comparison isolates pacing.
   the fuel boxes.
 - The current carb/fat share of ATP is written beside the fuel pipes, below the
   fuel boxes.
+- Pyruvate has a reversible branch to lactate outside the mitochondrion, drawn
+  with a two-headed dashed arrow labelled LDH. The branch is qualitative: it
+  shows that lactate formation is reversible and can regenerate NAD⁺, and that
+  lactate can leave the muscle and be reused. No lactate concentration or
+  production/clearance balance is modelled yet.
 - Blue markers show oxygen entering from the top and water leaving to the right.
   Marker density and line width follow actual oxygen use
   (`min(pace, oxygen capacity)`), so raising the oxygen slider beyond demand does

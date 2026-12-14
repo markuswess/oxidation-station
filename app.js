@@ -849,9 +849,9 @@
   }
 
   const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Every time unit, the sources emit labelled ATP packets. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand.';
-  const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Blue markers show oxygen entering and water leaving. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
+  const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. Pyruvate can become lactate reversibly; lactate is reusable and can leave the muscle. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Blue markers show oxygen entering and water leaving. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
   const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Every time unit, the sources emit labelled ATP packets. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Blue markers show oxygen entering and water leaving. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; pyruvate can reversibly become lactate outside the mitochondrion, and lactate can leave the muscle and be reused. Fatty acids are broken down by beta oxidation. Both pyruvate and fatty acids feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Blue markers show oxygen entering and water leaving. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
 
   const EXPLANATIONS = {
     glycolysis: {
@@ -861,6 +861,10 @@
     pyruvate: {
       title: 'Pyruvate: the branch point',
       body: 'With enough oxygen and mitochondrial capacity, pyruvate enters the mitochondrion and is converted to acetyl-CoA, feeding the TCA cycle. When pyruvate production outruns mitochondrial use, some is converted to lactate, which can be reused elsewhere rather than simply wasted.',
+    },
+    lactate: {
+      title: 'Pyruvate ⇄ lactate',
+      body: 'Lactate dehydrogenase converts pyruvate to lactate and back. The reaction regenerates NAD⁺ when NADH accumulates, letting glycolysis continue. Lactate is not automatically waste: it can leave the muscle and be oxidised by the heart or oxidative fibres, or recycled to glucose in the liver. The arrow is reversible because the reaction is an equilibrium, not a one-way switch.',
     },
     beta: {
       title: 'Beta oxidation',

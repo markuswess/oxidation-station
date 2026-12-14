@@ -57,12 +57,14 @@ sources. A discrete emission clock runs every time unit: the sources emit labell
 packets with the ATP they made during that unit,
 so the packet amounts grow with pace and shift with the fuel mix. Blue markers
 show oxygen entering and water leaving. The pace slider sits with the
-brain/pacing box. Pathway nodes and pipes use distinct colours. Clicking a
-labelled step, or the mitochondrion, opens a short explanation below the map;
-the lower limits, transport, notes, and caution sections are hidden in the
-focused view. The simple view, view switch, advanced panel, reference map, and
-Over time view are implemented but hidden for now. The page is an educational
-toy, not a validated physiological model.
+brain/pacing box. Pyruvate has a reversible branch to lactate, drawn outside the
+mitochondrion with a two-headed arrow; the explanation notes that lactate
+regenerates NAD⁺ and can be reused elsewhere. Pathway nodes and pipes use
+distinct colours. Clicking a labelled step, or the mitochondrion, opens a short
+explanation in a fixed panel; the lower limits, transport, notes, and caution
+sections are hidden in the focused view. The simple view, view switch, advanced
+panel, reference map, and Over time view are implemented but hidden for now. The
+page is an educational toy, not a validated physiological model.
 
 ## Development
 

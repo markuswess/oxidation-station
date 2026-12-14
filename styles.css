@@ -180,6 +180,10 @@ p { line-height: 1.6; }
 .scene .pill-glycolysis { fill: #dff2ef; stroke: #6aa8a2; }
 .scene .pill-pyruvate { fill: #eee8f8; stroke: #9b86bd; }
 .scene .pill-beta { fill: #f7e6c4; stroke: #c2a05a; }
+.scene .pill-lactate { fill: #f7e3e7; stroke: #c07a8a; }
+.scene .lactate-path { fill: none; stroke: #b3566b; stroke-width: 2; stroke-dasharray: 4 4; }
+.scene .lactate-enzyme { fill: #8f4355; font-size: 8px; font-weight: 650; }
+.scene .lactate-note { fill: var(--muted); text-anchor: middle; font-size: 8.5px; }
 .scene .pill-title { fill: var(--ink); text-anchor: middle; font-size: 11.5px; font-weight: 650; }
 .scene .local-atp { fill: #2e7d4f; }
 .scene .local-atp-label { fill: #2e7d4f; text-anchor: middle; font-size: 9.5px; }
