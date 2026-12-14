@@ -617,9 +617,9 @@
   }
 
   const SIMPLE_CAPTION = 'Both fuels feed the mitochondrion; its ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the intermediate steps.';
-  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion. The TCA cycle loads electron carriers, the ATP/ADP pool powers the run, and the brain/pacing control sets demand.';
+  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion; glycolysis also contributes a little ATP directly to the pool. The TCA cycle loads electron carriers, the ATP/ADP pool powers the run, and the brain/pacing control sets demand.';
   const SIMPLE_DESC = 'Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP from the mitochondrial ATP/ADP pool travels down to a running stick figure; a brain/pacing control at the runner sets the demand. Intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. The ATP/ADP pool supplies a demand set by the brain/pacing control and powers the running stick figure.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. Glycolysis also feeds the ATP/ADP pool directly with a little ATP. The pool supplies a demand set by the brain/pacing control and powers the running stick figure.';
 
   function setDetails(shown) {
     detailsShown = shown;

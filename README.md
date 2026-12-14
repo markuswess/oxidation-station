@@ -48,8 +48,9 @@ These connections should not create duplicate databases or imply that personal d
 Early prototype: a dependency-free browser page shows an interactive energy-flow
 map and a static reference map of carbohydrate and fat oxidation. The map starts
 simple; a details toggle reveals glycolysis, beta oxidation, the TCA cycle, the
-electron carriers, and approximate ATP yields. An ATP/ADP potential tank sits at
-the bend, a demand pipe that widens with pace leads down to the runner, and a
+electron carriers, and approximate ATP yields. Glycolysis also feeds the
+ATP/ADP pool directly with a little ATP. An ATP/ADP potential tank sits at the
+bend, a demand pipe that widens with pace leads down to the runner, and a
 brain/pacing control is labelled as a hypothesis. A Steady state / Over time switch separates the
 instantaneous flux balance from the depleting-store picture. Pace and
 oxygen-supply sliders preview an illustrative carbohydrate/fat mix,
