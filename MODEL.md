@@ -261,22 +261,22 @@ difference is the control law**, so the comparison isolates pacing.
 - The current carb/fat share of ATP is written beside the fuel pipes, below the
   fuel boxes.
 - Pyruvate has a reversible branch to lactate outside the mitochondrion, drawn
-  with a two-headed dashed arrow labelled LDH. The branch is qualitative: it
-  shows that lactate formation is reversible and can regenerate NAD⁺, and that
-  lactate can leave the muscle and be reused. No lactate concentration or
-  production/clearance balance is modelled yet.
-- A lactate shuttle inset shows glycolytic muscle → blood → heart/oxidative
-  fibre → pyruvate → ATP. It is schematic; the liver/glucose Cori cycle is
-  mentioned but not drawn.
-- A lactate balance panel shows relative blood lactate from production versus
-  clearance, using a first-order toy model:
+  with a two-headed dashed arrow labelled LDH. The branch shows that lactate
+  formation is reversible and can regenerate NAD⁺, and that lactate can leave
+  the muscle and be reused. Absolute lactate concentration (mmol/L) is not
+  modelled.
+- The same graph includes a lactate shuttle from glycolytic muscle → blood →
+  heart/oxidative fibre → pyruvate → ATP. It is schematic; the liver/glucose
+  Cori cycle is mentioned but not drawn.
+- The same graph includes a lactate balance showing relative blood lactate from
+  production versus clearance, using a first-order toy model:
   `glycolytic load = pace × carb`;
   `production = 0.12 + 0.45 × glycolytic load + 0.45 × anaerobic load`;
   `clearance capacity = 0.45 + 0.35 × oxygen capacity`;
   `clearance = clearance capacity × relative blood lactate`;
   `dL/dt = (production − clearance) / 6 s`.
   Bars are scaled to 0.8 and the blood-lactate level is relative (0–1), not
-  mmol/L. The panel is illustrative: it omits lactate transport delays, Cori
+  mmol/L. The balance is illustrative: it omits lactate transport delays, Cori
   cycle dynamics, acidosis, and individual calibration.
 - Blue markers show oxygen entering from the top and water leaving to the right.
   Marker density and line width follow actual oxygen use

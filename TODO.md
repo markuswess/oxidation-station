@@ -10,8 +10,8 @@
 - [x] Add fat oxidation as a second animated fuel route after the carbohydrate flow is clear.
 - [x] Add concise explanations for glycolysis, pyruvate, lactate, beta oxidation, the TCA cycle, and oxidative phosphorylation (click-to-reveal on the map).
 - [x] Add a reversible pyruvate ⇄ lactate branch with a short explanation.
-- [x] Add a lactate shuttle inset (muscle → blood → heart/oxidative fibres).
-- [x] Add a toy lactate production/clearance balance panel.
+- [x] Add the lactate shuttle (muscle → blood → heart/oxidative fibres) in the graph.
+- [x] Add a toy lactate production/clearance balance in the graph.
 - [x] Remove the oxygen slider; treat oxygen capacity as a fixed runner trait.
 - [x] Add controls for carbohydrate/fat availability (glycogen and fat sliders).
 - [ ] Add a potential/gradient inset (proton gradient or ATP free-energy staircase).

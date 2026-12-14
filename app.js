@@ -529,17 +529,17 @@
     return Math.min(1, production / clearanceCapacity);
   }
 
-  function setLactateBar(element, value) {
+  function setLactateBar(element, value, width) {
     const clamped = Math.min(1, Math.max(0, value));
-    element.style.transform = `scaleX(${clamped.toFixed(3)})`;
+    element.setAttribute('width', (width * clamped).toFixed(1));
   }
 
   function updateLactateUI(derived) {
     const { production, clearanceCapacity } = lactateTerms(derived);
     const clearance = clearanceCapacity * lactate.level;
-    setLactateBar(lactateProductionEl, production / LACTATE_RATE_SCALE);
-    setLactateBar(lactateClearanceEl, clearance / LACTATE_RATE_SCALE);
-    setLactateBar(lactateLevelEl, lactate.level);
+    setLactateBar(lactateProductionEl, production / LACTATE_RATE_SCALE, 260);
+    setLactateBar(lactateClearanceEl, clearance / LACTATE_RATE_SCALE, 260);
+    setLactateBar(lactateLevelEl, lactate.level, 370);
 
     const diff = production - clearance;
     let trend = '↔ stable';
@@ -555,7 +555,7 @@
       status = 'Clearance exceeds production — lactate falling';
     }
     lactateTrendEl.textContent = trend;
-    lactateTrendEl.dataset.trend = trendKey;
+    lactateTrendEl.setAttribute('data-trend', trendKey);
     if (lactateStatusEl.textContent !== status) lactateStatusEl.textContent = status;
   }
 
@@ -914,7 +914,7 @@
   const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Every time unit, the sources emit labelled ATP packets. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand.';
   const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. Pyruvate can become lactate reversibly; lactate is reusable and can leave the muscle. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Blue markers show oxygen entering and water leaving. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
   const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Every time unit, the sources emit labelled ATP packets. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; pyruvate can reversibly become lactate outside the mitochondrion, and lactate can leave the muscle and be reused. Fatty acids are broken down by beta oxidation. Both pyruvate and fatty acids feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Blue markers show oxygen entering and water leaving. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; pyruvate can reversibly become lactate outside the mitochondrion, and lactate can leave the muscle and be reused. Fatty acids are broken down by beta oxidation. Both pyruvate and fatty acids feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Blue markers show oxygen entering and water leaving. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP. Below the main map, the same graph shows the lactate shuttle and a relative blood-lactate balance driven by production versus clearance.';
 
   const EXPLANATIONS = {
     glycolysis: {
@@ -927,7 +927,7 @@
     },
     lactate: {
       title: 'Pyruvate ⇄ lactate',
-      body: 'Lactate dehydrogenase converts pyruvate to lactate and back. The reaction regenerates NAD⁺ when NADH accumulates, letting glycolysis continue. Lactate is not automatically waste: it can leave the muscle and be oxidised by the heart or oxidative fibres, or recycled to glucose in the liver. The shuttle below the map shows this reuse. The arrow is reversible because the reaction is an equilibrium, not a one-way switch.',
+      body: 'Lactate dehydrogenase converts pyruvate to lactate and back. The reaction regenerates NAD⁺ when NADH accumulates, letting glycolysis continue. Lactate is not automatically waste: it can leave the muscle and be oxidised by the heart or oxidative fibres, or recycled to glucose in the liver. The lactate dynamics zone lower in the graph shows this reuse. The arrow is reversible because the reaction is an equilibrium, not a one-way switch.',
     },
     beta: {
       title: 'Beta oxidation',

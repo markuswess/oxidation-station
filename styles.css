@@ -55,12 +55,6 @@ p { line-height: 1.6; }
 .node-explain-close { padding: 3px 8px; border: 1px solid #c2ccd2; border-radius: 6px; background: #fff; color: var(--muted); font: inherit; font-size: .78rem; cursor: pointer; }
 .node-explain-close:hover { background: #eef2f4; }
 .node-explain-close:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
-.shuttle-card { margin: 14px 2px 0; padding: 12px 14px 10px; border: 1px solid #e3c9d0; border-radius: 12px; background: #fffafb; }
-.shuttle-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.shuttle-head h3 { margin: 0; font-size: 1rem; }
-.shuttle-head p { flex: 1 1 480px; margin: 0; color: var(--muted); font-size: .84rem; }
-.shuttle-scroll { overflow-x: auto; margin-top: 8px; }
-.shuttle { display: block; width: 100%; min-width: 700px; height: auto; }
 .shuttle-node rect { stroke-width: 1.5; }
 .shuttle-muscle rect { fill: #f7e3e7; stroke: #c07a8a; }
 .shuttle-blood rect { fill: #fbeff1; stroke: #d5a3ad; }
@@ -72,26 +66,20 @@ p { line-height: 1.6; }
 .shuttle-flow { fill: none; stroke: #b3566b; stroke-width: 2; stroke-dasharray: 5 7; animation: shuttleFlow 2.2s linear infinite; }
 .shuttle-atp-flow { fill: none; stroke: #4f8f5a; stroke-width: 2; }
 @keyframes shuttleFlow { to { stroke-dashoffset: -24; } }
-.lactate-balance { margin: 12px 2px 0; padding: 12px 14px 10px; border: 1px solid #d5dde1; border-radius: 12px; background: #fbfcfd; }
-.lactate-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.lactate-head h3 { margin: 0; font-size: 1rem; }
-.lactate-head p { flex: 1 1 480px; margin: 0; color: var(--muted); font-size: .84rem; }
-.lactate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 24px; margin-top: 12px; }
-.lactate-rates { display: grid; gap: 8px; }
-.lactate-row { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; }
-.lactate-label { color: var(--muted); font-size: .8rem; }
-.lactate-track { display: block; height: 10px; border-radius: 5px; background: #eef2f4; overflow: hidden; }
-.lactate-fill { display: block; width: 100%; height: 100%; border-radius: 5px; transform: scaleX(0); transform-origin: left center; }
-.lactate-production { background: #b3566b; }
-.lactate-clearance { background: #4f8f5a; }
-.lactate-level-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.lactate-trend { font-size: .82rem; color: var(--muted); }
-.lactate-trend[data-trend="rising"] { color: #a63f6b; }
-.lactate-trend[data-trend="falling"] { color: #2e7d4f; }
-.lactate-gauge { height: 14px; margin-top: 6px; border-radius: 7px; background: #eef2f4; overflow: hidden; }
-.lactate-level-fill { display: block; width: 100%; height: 100%; border-radius: 7px; background: #b3566b; transform: scaleX(0); transform-origin: left center; }
-.lactate-status { margin: 6px 0 0; color: var(--muted); font-size: .82rem; }
-.lactate-note { margin: 10px 2px 0; color: var(--muted); font-size: .8rem; }
+.scene .zone-divider { stroke: #e3e9ec; stroke-width: 1; }
+.scene .lactate-zone-title { fill: var(--ink); font-size: 12px; font-weight: 650; }
+.scene .lactate-zone-sub { fill: var(--muted); font-size: 9.5px; }
+.scene .lactate-axis-label { fill: var(--muted); font-size: 10px; }
+.scene .lactate-bar-track { fill: #eef2f4; }
+.scene .lactate-production-fill { fill: #b3566b; }
+.scene .lactate-clearance-fill { fill: #4f8f5a; }
+.scene .lactate-level-track { fill: #eef2f4; }
+.scene .lactate-level-fill { fill: #b3566b; }
+.scene .lactate-trend-text { fill: var(--muted); text-anchor: end; font-size: 10px; font-weight: 650; }
+.scene .lactate-trend-text[data-trend="rising"] { fill: #a63f6b; }
+.scene .lactate-trend-text[data-trend="falling"] { fill: #2e7d4f; }
+.scene .lactate-status-text { fill: var(--muted); font-size: 10px; }
+.scene .lactate-zone-note { fill: var(--muted); font-size: 9px; }
 .view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
 .view-switch { display: inline-flex; border: 1px solid #c2ccd2; border-radius: 8px; overflow: hidden; }
 .view-switch button { font: inherit; padding: 6px 12px; border: 0; background: #fff; color: var(--ink); font-size: .9rem; cursor: pointer; }

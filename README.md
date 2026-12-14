@@ -59,11 +59,11 @@ so the packet amounts grow with pace and shift with the fuel mix. Blue markers
 show oxygen entering and water leaving. The pace slider sits with the
 brain/pacing box. Pyruvate has a reversible branch to lactate, drawn outside the
 mitochondrion with a two-headed arrow; the explanation notes that lactate
-regenerates NAD⁺ and can be reused elsewhere. A lactate shuttle inset shows
-glycolytic muscle → blood → heart/oxidative fibre → pyruvate → ATP, and a
-lactate balance panel shows production versus clearance and a relative blood
-lactate level that rises or falls as pace changes. That balance is a toy
-first-order model, not mmol/L. Oxygen capacity is treated as a fixed runner
+regenerates NAD⁺ and can be reused elsewhere. The same graph also shows the
+lactate shuttle from glycolytic muscle → blood → heart/oxidative fibre →
+pyruvate → ATP, and a lactate balance with production versus clearance and a
+relative blood lactate level that rises or falls as pace changes. That balance
+is a toy first-order model, not mmol/L. Oxygen capacity is treated as a fixed runner
 trait rather than a pacing control, and the visible oxygen slider has been
 removed. Pathway nodes and pipes use distinct
 colours. Clicking a labelled step, or the mitochondrion, opens a short

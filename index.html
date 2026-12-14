@@ -21,9 +21,9 @@
         </div>
         <p class="explain-hint" id="explain-hint">Click a labelled step, or the mitochondrion, for a short explanation.</p>
         <div class="diagram-scroll">
-          <svg id="scene" class="scene" viewBox="0 0 900 760" role="img" aria-labelledby="scene-title scene-desc">
+          <svg id="scene" class="scene" viewBox="0 0 900 1030" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat enter at the top and feed glycolysis, beta oxidation, and the TCA cycle inside a mitochondrion. Pyruvate can reversibly become lactate outside the mitochondrion; lactate can leave the muscle and be reused. Blue markers show oxygen entering from the top and water leaving to the right. ATP leaves the mitochondrion for the ATP/ADP pool, which sends a demand pipe down to the running stick figure. A brain/pacing control at the runner sets the pace.</desc>
+            <desc id="scene-desc">Carbohydrate and fat enter at the top and feed glycolysis, beta oxidation, and the TCA cycle inside a mitochondrion. Pyruvate can reversibly become lactate outside the mitochondrion; lactate can leave the muscle and be reused. Blue markers show oxygen entering from the top and water leaving to the right. ATP leaves the mitochondrion for the ATP/ADP pool, which sends a demand pipe down to the running stick figure. A brain/pacing control at the runner sets the pace. Below the map, the lactate shuttle runs from glycolytic fibre through blood to the heart or oxidative fibre and ATP. A lactate balance shows relative blood lactate from production versus clearance.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#3d8fc0"></path>
@@ -44,6 +44,12 @@
                 <stop offset="0" stop-color="#2e7d4f"></stop>
                 <stop offset="1" stop-color="#c2603a"></stop>
               </linearGradient>
+              <marker id="shuttle-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#b3566b"></path>
+              </marker>
+              <marker id="shuttle-atp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8f5a"></path>
+              </marker>
             </defs>
 
             <g>
@@ -219,6 +225,57 @@
                 </foreignObject>
               </g>
             </g>
+
+            <!-- lactate shuttle and balance, integrated into the graph -->
+            <g id="lactate-dynamics">
+              <line class="zone-divider" x1="20" y1="760" x2="880" y2="760"></line>
+              <text class="lactate-zone-title" x="30" y="786">Lactate dynamics</text>
+              <text class="lactate-zone-sub" x="142" y="786">shuttle and relative blood-lactate balance</text>
+
+              <g class="shuttle-node shuttle-muscle">
+                <rect x="30" y="802" width="180" height="76" rx="12"></rect>
+                <text class="shuttle-node-title" x="120" y="830">Glycolytic fibre</text>
+                <text class="shuttle-node-sub" x="120" y="852">pyruvate → lactate</text>
+                <text class="shuttle-node-sub" x="120" y="870">lactate out</text>
+              </g>
+              <path class="shuttle-flow" d="M 210 840 H 294" marker-end="url(#shuttle-arrow)"></path>
+              <text class="shuttle-arrow-label" x="252" y="830">lactate</text>
+              <g class="shuttle-node shuttle-blood">
+                <rect x="300" y="809" width="160" height="62" rx="31"></rect>
+                <text class="shuttle-node-title" x="380" y="837">Blood</text>
+                <text class="shuttle-node-sub" x="380" y="857">lactate</text>
+              </g>
+              <path class="shuttle-flow" d="M 460 840 H 554" marker-end="url(#shuttle-arrow)"></path>
+              <text class="shuttle-arrow-label" x="507" y="830">uptake</text>
+              <g class="shuttle-node shuttle-oxidative">
+                <rect x="560" y="798" width="200" height="84" rx="12"></rect>
+                <text class="shuttle-node-title" x="660" y="826">Heart / oxidative fibre</text>
+                <text class="shuttle-node-sub" x="660" y="848">lactate → pyruvate</text>
+                <text class="shuttle-node-sub" x="660" y="868">→ mitochondria → ATP</text>
+              </g>
+              <path class="shuttle-atp-flow" d="M 760 840 H 776" marker-end="url(#shuttle-atp-arrow)"></path>
+              <g class="shuttle-node shuttle-atp">
+                <rect x="780" y="825" width="64" height="30" rx="15"></rect>
+                <text class="shuttle-node-title" x="812" y="844">ATP</text>
+              </g>
+
+              <g>
+                <text class="lactate-axis-label" x="30" y="922">Production</text>
+                <rect class="lactate-bar-track" x="130" y="911" width="260" height="12" rx="6"></rect>
+                <rect class="lactate-production-fill" id="lactate-production" x="130" y="911" width="0" height="12" rx="6"></rect>
+                <text class="lactate-axis-label" x="30" y="952">Clearance</text>
+                <rect class="lactate-bar-track" x="130" y="941" width="260" height="12" rx="6"></rect>
+                <rect class="lactate-clearance-fill" id="lactate-clearance" x="130" y="941" width="0" height="12" rx="6"></rect>
+
+                <text class="lactate-axis-label" x="480" y="922">Blood lactate (relative)</text>
+                <text class="lactate-trend-text" id="lactate-trend" data-trend="stable" x="850" y="922" text-anchor="end">↔ stable</text>
+                <rect class="lactate-level-track" x="480" y="931" width="370" height="14" rx="7"></rect>
+                <rect class="lactate-level-fill" id="lactate-level" x="480" y="931" width="0" height="14" rx="7"></rect>
+                <text class="lactate-status-text" id="lactate-status" x="480" y="966">Production ≈ clearance — lactate stable</text>
+              </g>
+              <text class="lactate-zone-note" x="30" y="994">Toy balance: production rises with glycolytic flux and anaerobic load; clearance scales with oxygen capacity and the current level.</text>
+              <text class="lactate-zone-note" x="30" y="1010">Relative units, not mmol/L. Illustrative, not a measurement.</text>
+            </g>
           </svg>
         </div>
         <div class="node-explain" id="node-explain" role="region" aria-live="polite" aria-labelledby="node-explain-title" hidden>
@@ -229,79 +286,6 @@
           <p id="node-explain-body"></p>
         </div>
         <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. Pyruvate can become lactate reversibly; lactate is reusable and can leave the muscle. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. Blue markers show oxygen entering and water leaving. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
-        <section class="shuttle-card" aria-labelledby="shuttle-heading">
-          <div class="shuttle-head">
-            <h3 id="shuttle-heading">Lactate is a shuttle, not a dead end</h3>
-            <p>Lactate made by glycolytic fibres can travel in blood and be taken up by the heart or oxidative fibres, where it is converted back to pyruvate and oxidised. The liver can also recycle lactate to glucose; that whole-body loop is a separate view.</p>
-          </div>
-          <div class="shuttle-scroll">
-            <svg class="shuttle" viewBox="0 0 900 190" role="img" aria-labelledby="shuttle-title shuttle-desc">
-              <title id="shuttle-title">The lactate shuttle</title>
-              <desc id="shuttle-desc">Glycolytic muscle produces lactate, which enters the blood and is taken up by the heart or oxidative fibres. There it is converted back to pyruvate and oxidised in the mitochondria to make ATP.</desc>
-              <defs>
-                <marker id="shuttle-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#b3566b"></path>
-                </marker>
-                <marker id="shuttle-atp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8f5a"></path>
-                </marker>
-              </defs>
-              <g class="shuttle-node shuttle-muscle">
-                <rect x="20" y="40" width="200" height="102" rx="14"></rect>
-                <text class="shuttle-node-title" x="120" y="70">Glycolytic fibre</text>
-                <text class="shuttle-node-sub" x="120" y="94">pyruvate → lactate</text>
-                <text class="shuttle-node-sub" x="120" y="116">lactate out</text>
-              </g>
-              <path class="shuttle-flow" d="M 220 91 H 306" marker-end="url(#shuttle-arrow)"></path>
-              <text class="shuttle-arrow-label" x="263" y="78">lactate</text>
-              <g class="shuttle-node shuttle-blood">
-                <rect x="310" y="48" width="170" height="86" rx="43"></rect>
-                <text class="shuttle-node-title" x="395" y="82">Blood</text>
-                <text class="shuttle-node-sub" x="395" y="104">lactate</text>
-              </g>
-              <path class="shuttle-flow" d="M 480 91 H 556" marker-end="url(#shuttle-arrow)"></path>
-              <text class="shuttle-arrow-label" x="518" y="78">uptake</text>
-              <g class="shuttle-node shuttle-oxidative">
-                <rect x="560" y="34" width="220" height="114" rx="14"></rect>
-                <text class="shuttle-node-title" x="670" y="64">Heart / oxidative fibre</text>
-                <text class="shuttle-node-sub" x="670" y="88">lactate → pyruvate</text>
-                <text class="shuttle-node-sub" x="670" y="110">→ mitochondria → ATP</text>
-              </g>
-              <path class="shuttle-atp-flow" d="M 780 91 H 812" marker-end="url(#shuttle-atp-arrow)"></path>
-              <g class="shuttle-node shuttle-atp">
-                <rect x="816" y="76" width="64" height="30" rx="15"></rect>
-                <text class="shuttle-node-title" x="848" y="95">ATP</text>
-              </g>
-            </svg>
-          </div>
-        </section>
-        <section class="lactate-balance" aria-labelledby="lactate-balance-heading">
-          <div class="lactate-head">
-            <h3 id="lactate-balance-heading">Lactate balance</h3>
-            <p>Production and clearance set the relative blood lactate level. Move Pace to see the balance shift.</p>
-          </div>
-          <div class="lactate-grid">
-            <div class="lactate-rates">
-              <div class="lactate-row">
-                <span class="lactate-label">Production</span>
-                <span class="lactate-track"><span class="lactate-fill lactate-production" id="lactate-production"></span></span>
-              </div>
-              <div class="lactate-row">
-                <span class="lactate-label">Clearance</span>
-                <span class="lactate-track"><span class="lactate-fill lactate-clearance" id="lactate-clearance"></span></span>
-              </div>
-            </div>
-            <div class="lactate-level">
-              <div class="lactate-level-head">
-                <span class="lactate-label">Blood lactate (relative)</span>
-                <strong class="lactate-trend" id="lactate-trend" data-trend="stable">↔ stable</strong>
-              </div>
-              <div class="lactate-gauge" aria-hidden="true"><span class="lactate-level-fill" id="lactate-level"></span></div>
-              <p class="lactate-status" id="lactate-status" aria-live="polite">Production ≈ clearance — stable</p>
-            </div>
-          </div>
-          <p class="lactate-note">Toy balance: production rises with glycolytic flux and anaerobic load; clearance is a first-order process scaled by oxygen capacity. Relative units, not mmol/L; illustrative, not a measurement.</p>
-        </section>
         <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. Blue markers show oxygen entering and water leaving; their density follows actual oxygen use, not the runner's capacity alone.</p>
         <p class="map-note">The smaller bar splits the ATP output by source: glycolysis contributes about 2 of the ~30 ATP per glucose, while fat contributes none directly. Every illustrative time unit (about one second), the sources emit labelled packets with the ATP they made during that unit. Packet amounts are per unit time, not per fuel molecule; together they sum to the ATP demand for that unit.</p>
         <div class="view-bar">
