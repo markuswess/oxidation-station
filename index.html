@@ -116,12 +116,19 @@
               <text class="scene-label" x="620" y="242">ATP</text>
 
               <g id="atp-tank">
+                <defs>
+                  <clipPath id="tank-clip">
+                    <rect x="660" y="304" width="70" height="10" rx="5"></rect>
+                  </clipPath>
+                </defs>
                 <rect class="tank-body" x="650" y="278" width="90" height="54" rx="10"></rect>
-                <rect class="tank-terminal" x="740" y="296" width="7" height="20" rx="2"></rect>
                 <text class="tank-title" x="695" y="295">ATP / ADP</text>
                 <rect class="tank-track" x="660" y="304" width="70" height="10" rx="5"></rect>
-                <rect class="tank-fill" id="tank-fill" x="660" y="304" width="70" height="10" rx="5"></rect>
-                <text class="tank-sub" x="695" y="326">charge</text>
+                <g clip-path="url(#tank-clip)">
+                  <rect class="tank-atp" id="tank-atp" x="660" y="304" width="70" height="10"></rect>
+                  <rect class="tank-adp" id="tank-adp" x="660" y="304" width="0" height="10"></rect>
+                </g>
+                <text class="tank-sub" x="695" y="326">energy charge</text>
               </g>
 
               <text class="demand-label" x="692" y="390">ATP → ADP + Pi</text>
@@ -176,7 +183,7 @@
           </svg>
         </div>
         <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; glycolysis adds 2 ATP net directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.</p>
-        <p class="map-note">ATP is the charged form; ADP is the discharged form. The battery's charge is the ATP/ADP ratio: higher means more free energy. The runner drains it to ADP + Pi; glycolysis and the mitochondrion recharge it. It is a fast buffer, not a fuel store.</p>
+        <p class="map-note">The bar is the ATP/ADP pool: green is ATP, orange is ADP + Pi. The total is roughly constant; the runner shifts it toward ADP, and glycolysis and the mitochondrion shift it back. The ATP/ADP ratio is the phosphorylation potential — a fast buffer, not a fuel store; the displayed share is illustrative.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
             <button type="button" id="view-steady" aria-pressed="true">Steady state</button>

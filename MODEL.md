@@ -116,7 +116,7 @@ existing values into the model object; later stages add parameters.
 | glycogen remaining | state | % | 100 | 2 | depletes during a run |
 | anaerobic reserve | state | % | 100 | 4 | finite capacity above the aerobic ceiling |
 | fatigue | derived | 0–1 | — | 4 | combined signal |
-| energy charge | derived | 0–1 | — | 4 | ATP/ADP potential indicator, 1 − 0.3 × speed − 0.4 × anaerobic load |
+| energy charge | derived | 0–1 | — | 4 | ATP/ADP potential indicator, 1 − 0.15 × speed − 0.25 × anaerobic load |
 | elapsed time | state | min | 0 | 4 | accelerated simulation clock |
 | distance covered | state | km | 0 | 4 | integrates actual speed |
 | time to exhaustion | output | min | — | 1 | static estimate first, dynamic later |
@@ -170,7 +170,7 @@ fatigue             = clamp(0.5 × anaerobic load
 
 controlled speed    = target speed × (1 − controller gain × fatigue)
 
-energy charge       = clamp(1 − 0.3 × speed − 0.4 × anaerobic load, 0.1, 1)
+energy charge       = clamp(1 − 0.15 × speed − 0.25 × anaerobic load, 0.1, 1)
 demand casing width = 10 + 14 × actual speed         (illustrative)
 demand flow width   = 3 + 6 × actual speed
 fuel flow width     = 2 + 6 × fuel share
@@ -234,9 +234,10 @@ difference is the control law**, so the comparison isolates pacing.
 
 ### Map
 
-- The ATP/ADP box is a battery-style charge gauge at the bend: ATP is the
-  charged form, ADP the discharged form, and the fill is the ATP/ADP ratio. It
-  is a fast buffer, not a fuel store.
+- The ATP/ADP box is a conserved-pool split bar: green ATP, orange ADP + Pi;
+  the green share is the ATP/ADP ratio (energy charge). It is a fast buffer, not
+  a fuel store. The displayed share is illustrative; the real ratio is tightly
+  buffered and compartmentalized.
 - Glycolysis contributes 2 ATP net per glucose directly to the charge via a
   small branch; two markers travel that branch. The detailed text also notes
   the 2 NADH.

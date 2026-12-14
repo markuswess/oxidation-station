@@ -50,9 +50,9 @@ map and a static reference map of carbohydrate and fat oxidation. The current
 focus is the detailed pathway: glycolysis, beta oxidation, the TCA cycle,
 electron carriers, and approximate ATP yields are all shown, while the simple
 view, view switch, advanced panel, and reference map are hidden for now. An
-ATP/ADP battery-style charge sits at the bend; glycolysis sends two ATP markers
-into it, and the demand pipe runs from ATP green to ADP orange as it reaches the
-runner. The pace slider sits with the brain/pacing box. Fuel boxes show the
+ATP/ADP conserved-pool split bar sits at the bend: green ATP, orange ADP + Pi;
+glycolysis sends two ATP markers into it, and the demand pipe runs from ATP green
+to ADP orange as it reaches the runner. The pace slider sits with the brain/pacing box. Fuel boxes show the
 current carb/fat share and use distinct colours; pathway nodes and pipes also
 carry distinct colours. The Over time view, which depletes reserves and offers
 protective pacing, remains implemented but hidden. The page is an educational

@@ -173,11 +173,11 @@ p { line-height: 1.6; }
 .scene .merge-arrow { fill: none; stroke: #4f8f5a; stroke-width: 1.8; }
 .scene .yield-label { fill: #2e7d4f; text-anchor: middle; font-size: 9px; font-weight: 600; }
 .scene .tank-body { fill: #f2faf5; stroke: #8fb9a4; stroke-width: 1.5; }
-.scene .tank-terminal { fill: #8fb9a4; }
 .scene .tank-title { fill: #2e7d4f; text-anchor: middle; font-size: 11px; font-weight: 650; }
 .scene .tank-sub { fill: var(--muted); text-anchor: middle; font-size: 7.5px; }
 .scene .tank-track { fill: #e3ece6; }
-.scene .tank-fill { fill: #2e7d4f; }
+.scene .tank-atp { fill: #2e7d4f; }
+.scene .tank-adp { fill: #c2603a; }
 .scene .demand-casing { fill: none; stroke: url(#demand-gradient); stroke-width: 16; stroke-linecap: round; opacity: .16; }
 .scene .demand-pipe { fill: none; stroke: url(#demand-gradient); stroke-width: 4; stroke-dasharray: 5 6; opacity: .55; }
 .scene .demand-label { fill: #a94f2e; text-anchor: middle; font-size: 9px; }

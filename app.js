@@ -68,7 +68,8 @@
 
   const atpPath = document.getElementById('atp-path');
   const atpDots = document.getElementById('atp-dots');
-  const tankFill = document.getElementById('tank-fill');
+  const tankAtp = document.getElementById('tank-atp');
+  const tankAdp = document.getElementById('tank-adp');
   const demandPipe = document.getElementById('demand-path');
   const demandCasing = document.getElementById('demand-casing');
   const demandPulseEl = document.getElementById('demand-pulse');
@@ -273,7 +274,7 @@
         0.5 * anaerobicLoad + 0.6 * (1 - glycogen) + 0.4 * (1 - reserve),
       ),
     );
-    const energyCharge = Math.min(1, Math.max(0.1, 1 - 0.3 * pace - 0.4 * anaerobicLoad));
+    const energyCharge = Math.min(1, Math.max(0.1, 1 - 0.15 * pace - 0.25 * anaerobicLoad));
     return {
       pace,
       oxygen: o2.capacity,
@@ -400,7 +401,7 @@
       path.style.opacity = o2Opacity;
     });
 
-    tankFill.setAttribute('width', (70 * derived.energyCharge).toFixed(1));
+    setTankCharge(derived.energyCharge);
     demandCasing.style.strokeWidth = (10 + 14 * derived.pace).toFixed(2);
     demandPipe.style.strokeWidth = (3 + 6 * derived.pace).toFixed(2);
 
@@ -455,6 +456,14 @@
     label.textContent = `${Math.round(clamped * 100)}%`;
   }
 
+  function setTankCharge(charge) {
+    const clamped = Math.min(1, Math.max(0, charge));
+    const width = 70 * clamped;
+    tankAtp.setAttribute('width', width.toFixed(1));
+    tankAdp.setAttribute('x', (660 + width).toFixed(1));
+    tankAdp.setAttribute('width', (70 - width).toFixed(1));
+  }
+
   function updateRunUI() {
     runTimeEl.textContent = formatRunTime(sim.time);
     runDistanceEl.textContent = `${sim.distance.toFixed(1)} km`;
@@ -466,7 +475,7 @@
     setRunBar(runFatigueEl, runFatiguePct, sim.fatigue);
 
     const live = deriveAtSpeed(model, sim.actualSpeed, sim.glycogen, sim.reserve);
-    tankFill.setAttribute('width', (70 * live.energyCharge).toFixed(1));
+    setTankCharge(live.energyCharge);
     demandCasing.style.strokeWidth = (10 + 14 * sim.actualSpeed).toFixed(2);
     demandPipe.style.strokeWidth = (3 + 6 * sim.actualSpeed).toFixed(2);
   }
