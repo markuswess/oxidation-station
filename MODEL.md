@@ -281,8 +281,11 @@ difference is the control law**, so the comparison isolates pacing.
   indigo, ATP green; oxygen and water are blue. The ATP source bar uses teal for
   glycolysis and purple for the mitochondrion. The demand pipe runs from ATP
   green to ADP orange.
-- In the current focused view the detailed pathway is always shown; the
-  details/view toggles, advanced panel, and reference map are hidden for now.
+- In the current focused view the detailed pathway is always shown; clicking
+  glycolysis, pyruvate, beta oxidation, the TCA cycle, electron carriers, the
+  mitochondrion (oxidative phosphorylation), or the ATP/ADP pool opens a short
+  explanation below the map. The details/view toggles, advanced panel, reference
+  map, and lower limits/transport/notes/caution sections are hidden for now.
 
 ### Quick view
 

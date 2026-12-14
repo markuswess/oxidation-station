@@ -19,6 +19,7 @@
           <h2 id="story-heading">The energy-flow map</h2>
           <button type="button" class="details-toggle" id="details-toggle" aria-pressed="false">Show details</button>
         </div>
+        <p class="explain-hint" id="explain-hint">Click a labelled step, or the mitochondrion, for a short explanation.</p>
         <div class="diagram-scroll">
           <svg id="scene" class="scene" viewBox="0 0 900 760" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
@@ -61,7 +62,7 @@
               <text class="fuel-pct" id="fat-map-pct" x="492" y="150">56% of ATP</text>
 
               <!-- glycolysis and pyruvate, left of the mitochondrion -->
-              <g>
+              <g class="explain-node" data-explain="glycolysis" tabindex="0" role="button" aria-label="Glycolysis: show explanation">
                 <rect class="pathway-pill pill-glycolysis" x="100" y="196" width="140" height="36" rx="9"></rect>
                 <text class="pill-title" x="170" y="218">Glycolysis</text>
                 <text class="local-atp-label" x="170" y="248">2 ATP net</text>
@@ -71,31 +72,31 @@
               <path class="step-arrow" d="M 240 214 L 288 214" marker-end="url(#step-arrow)"></path>
 
               <!-- mitochondrion -->
-              <g>
+              <g class="explain-node" data-explain="oxphos" tabindex="0" role="button" aria-label="Mitochondrion and oxidative phosphorylation: show explanation">
                 <rect class="mito-blob" x="330" y="170" width="360" height="230" rx="55"></rect>
                 <text class="mito-title" x="410" y="194">Mitochondrion</text>
               </g>
 
-              <g>
+              <g class="explain-node" data-explain="pyruvate" tabindex="0" role="button" aria-label="Pyruvate: show explanation">
                 <rect class="pathway-pill pill-pyruvate" x="290" y="196" width="100" height="34" rx="9"></rect>
                 <text class="pill-title" x="340" y="218">Pyruvate</text>
               </g>
 
               <!-- detail: beta oxidation -->
-              <g class="is-hidden" aria-hidden="true" data-detail="fat">
+              <g class="is-hidden explain-node" aria-hidden="true" data-detail="fat" data-explain="beta" tabindex="0" role="button" aria-label="Beta oxidation: show explanation">
                 <rect class="pathway-pill pill-beta" x="390" y="250" width="130" height="34" rx="9"></rect>
                 <text class="pill-title" x="455" y="272">Beta oxidation</text>
               </g>
 
               <!-- detail: TCA and carriers -->
-              <g class="is-hidden" aria-hidden="true" data-detail="tca">
+              <g class="is-hidden explain-node" aria-hidden="true" data-detail="tca" data-explain="tca" tabindex="0" role="button" aria-label="TCA cycle: show explanation">
                 <circle class="tca-loop" cx="560" cy="295" r="18"></circle>
                 <text class="tca-label" x="560" y="298">TCA</text>
                 <path class="merge-arrow" d="M 520 267 C 530 270 540 276 546 282" marker-end="url(#merge-arrow)"></path>
                 <path class="merge-arrow" d="M 340 230 C 340 260 340 290 380 300 L 537 300" marker-end="url(#merge-arrow)"></path>
               </g>
 
-              <g class="is-hidden" aria-hidden="true" data-detail="carriers">
+              <g class="is-hidden explain-node" aria-hidden="true" data-detail="carriers" data-explain="carriers" tabindex="0" role="button" aria-label="Electron carriers: show explanation">
                 <path class="carrier-track" id="carrier-path" d="M 580 295 L 648 295" marker-end="url(#carrier-arrow)"></path>
                 <g id="carrier-dots"></g>
                 <text class="carrier-label" x="610" y="280">electron carriers</text>
@@ -117,7 +118,7 @@
               <path class="glycolysis-atp" id="glycolysis-path" d="M 244 214 C 265 260 255 330 255 400 C 255 445 330 458 438 458"></path>
 
               <!-- ATP / ADP pool -->
-              <g id="atp-tank">
+              <g id="atp-tank" class="explain-node" data-explain="atp" tabindex="0" role="button" aria-label="ATP and ADP pool: show explanation">
                 <defs>
                   <clipPath id="tank-clip">
                     <rect x="440" y="458" width="120" height="12" rx="6"></rect>
@@ -207,6 +208,13 @@
               </g>
             </g>
           </svg>
+        </div>
+        <div class="node-explain" id="node-explain" role="region" aria-live="polite" aria-labelledby="node-explain-title" hidden>
+          <div class="node-explain-head">
+            <h3 id="node-explain-title"></h3>
+            <button type="button" class="node-explain-close" id="node-explain-close" aria-label="Close explanation">Close</button>
+          </div>
+          <p id="node-explain-body"></p>
         </div>
         <p class="story-caption" id="story-caption" aria-live="polite">Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. Blue markers show oxygen entering and water leaving. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.</p>
         <p class="map-note">The ATP/ADP bar is a pool, not a fuel tank: green is ATP, orange is ADP + Pi, and the total is roughly constant. The runner shifts it toward ADP; glycolysis and the mitochondrion shift it back. The green share is ATP / (ATP + ADP) — the pool’s phosphorylation potential, a fast buffer; the displayed share is illustrative. Blue markers show oxygen entering and water leaving; their density follows actual oxygen use, not the oxygen setting alone.</p>

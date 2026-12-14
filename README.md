@@ -53,14 +53,16 @@ mitochondrion in the middle; ATP leaves into an ATP/ADP pool and a demand pipe
 leads down to the runner at the bottom. Approximate ATP yields are shown in the
 fuel boxes, and the current carb/fat share appears on the fuel pipes. A second
 bar beside the pool splits ATP output into glycolysis versus mitochondrial
-sources. A discrete emission clock runs every time unit: glycolysis and the
-mitochondrion emit labelled ATP packets with the ATP they made during that unit,
+sources. A discrete emission clock runs every time unit: the sources emit labelled ATP
+packets with the ATP they made during that unit,
 so the packet amounts grow with pace and shift with the fuel mix. Blue markers
 show oxygen entering and water leaving. The pace slider sits with the
-brain/pacing box. Pathway nodes and pipes use distinct colours. The simple
-view, view switch, advanced panel, reference map, and Over time view are
-implemented but hidden for now. The page is an educational toy, not a validated
-physiological model.
+brain/pacing box. Pathway nodes and pipes use distinct colours. Clicking a
+labelled step, or the mitochondrion, opens a short explanation below the map;
+the lower limits, transport, notes, and caution sections are hidden in the
+focused view. The simple view, view switch, advanced panel, reference map, and
+Over time view are implemented but hidden for now. The page is an educational
+toy, not a validated physiological model.
 
 ## Development
 

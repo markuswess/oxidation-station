@@ -24,6 +24,10 @@
   const scene = document.getElementById('scene');
   const storyPanel = document.getElementById('story-panel');
   const storyCaption = document.getElementById('story-caption');
+  const nodeExplain = document.getElementById('node-explain');
+  const nodeExplainTitle = document.getElementById('node-explain-title');
+  const nodeExplainBody = document.getElementById('node-explain-body');
+  const nodeExplainClose = document.getElementById('node-explain-close');
   const detailsToggle = document.getElementById('details-toggle');
   const viewSteadyBtn = document.getElementById('view-steady');
   const viewTimeBtn = document.getElementById('view-time');
@@ -217,6 +221,7 @@
 
   let detailsShown = false;
   let viewMode = 'steady';
+  let activeExplainNode = null;
   let demandPulseT = 1;
 
   let frameId = 0;
@@ -843,10 +848,75 @@
     else stop();
   }
 
-  const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Every time unit, glycolysis and the mitochondrion emit labelled ATP packets. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand.';
+  const SIMPLE_CAPTION = 'Carbohydrate and fat enter from the top and feed the mitochondrion; oxygen enters from the top too. Every time unit, the sources emit labelled ATP packets. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand.';
   const DETAILED_CAPTION = 'Carbohydrate and fat enter from the top; glycolysis and beta oxidation feed the same mitochondrion. Glycolysis also contributes 2 ATP net per glucose directly to the pool, plus 2 NADH. The TCA cycle loads electron carriers that pass electrons to oxygen, making water. Blue markers show oxygen entering and water leaving. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The ATP/ADP pool sends ATP down to the runner, and the brain/pacing control sets demand. The bar beside the pool shows how much ATP comes from glycolysis versus the mitochondrion.';
-  const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Every time unit, glycolysis and the mitochondrion emit labelled ATP packets. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
+  const SIMPLE_DESC = 'Carbohydrate and fat enter at the top. Every time unit, the sources emit labelled ATP packets. Oxygen enters from the top and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
   const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle inside the mitochondrion, which loads electron carriers that pass electrons to oxygen, forming water. Blue markers show oxygen entering and water leaving. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. Every time unit, the sources emit labelled packets with the ATP they made during that unit. The pool supplies a demand set by the brain/pacing control and powers the running stick figure. A bar beside the pool shows the glycolysis versus mitochondrial share of ATP.';
+
+  const EXPLANATIONS = {
+    glycolysis: {
+      title: 'Glycolysis',
+      body: 'In the cytosol, one glucose is split into two pyruvate molecules. This step needs no oxygen and makes a net 2 ATP directly, plus 2 NADH that carry electrons to the mitochondrion. It is fast, but on its own it yields little ATP.',
+    },
+    pyruvate: {
+      title: 'Pyruvate: the branch point',
+      body: 'With enough oxygen and mitochondrial capacity, pyruvate enters the mitochondrion and is converted to acetyl-CoA, feeding the TCA cycle. When pyruvate production outruns mitochondrial use, some is converted to lactate, which can be reused elsewhere rather than simply wasted.',
+    },
+    beta: {
+      title: 'Beta oxidation',
+      body: 'Fatty acids are shortened two carbons at a time inside the mitochondrion. Each round produces acetyl-CoA for the TCA cycle and electron carriers. The acetyl-CoA then enters the same shared machinery as carbohydrate.',
+    },
+    tca: {
+      title: 'TCA cycle',
+      body: 'The TCA cycle, also called the citric acid cycle, accepts acetyl-CoA from both carbohydrate and fat and oxidises it, releasing CO₂. It makes a small amount of ATP/GTP directly and loads NADH and FADH₂, the electron carriers that drive the next step.',
+    },
+    carriers: {
+      title: 'Electron carriers',
+      body: 'NADH and FADH₂ carry electrons from glycolysis, beta oxidation, and the TCA cycle to the electron transport chain. They are not ATP themselves; they deliver the electrons that the chain uses to pump protons.',
+    },
+    oxphos: {
+      title: 'Oxidative phosphorylation',
+      body: 'This is the mitochondrion’s main ATP-making stage. The electron transport chain uses electrons from carriers to pump protons across the membrane, creating a gradient. Oxygen accepts electrons at the end and becomes water. ATP synthase lets protons flow back and uses that gradient to make most of the cell’s ATP.',
+    },
+    atp: {
+      title: 'ATP / ADP pool',
+      body: 'The pool is a fast energy buffer, not a fuel tank. Green is ATP, orange is ADP + Pi; their total is roughly constant, while the green share — the ATP/ADP ratio — changes with demand. The displayed share is illustrative; real cells keep the ratio tightly buffered and compartmentalised.',
+    },
+  };
+
+  function openExplanation(node) {
+    const entry = EXPLANATIONS[node.dataset.explain];
+    if (!entry) return;
+    if (activeExplainNode && activeExplainNode !== node) {
+      activeExplainNode.classList.remove('is-active');
+      activeExplainNode.setAttribute('aria-expanded', 'false');
+    }
+    nodeExplainTitle.textContent = entry.title;
+    nodeExplainBody.textContent = entry.body;
+    nodeExplain.hidden = false;
+    node.classList.add('is-active');
+    node.setAttribute('aria-expanded', 'true');
+    activeExplainNode = node;
+    nodeExplainClose.focus({ preventScroll: true });
+  }
+
+  function closeExplanation({ restoreFocus = true } = {}) {
+    if (nodeExplain.hidden) return;
+    nodeExplain.hidden = true;
+    if (activeExplainNode) {
+      activeExplainNode.classList.remove('is-active');
+      activeExplainNode.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) activeExplainNode.focus({ preventScroll: true });
+      activeExplainNode = null;
+    }
+  }
+
+  function setExplainTabindex(layer, shown) {
+    const nodes = [];
+    if (layer.matches('[data-explain]')) nodes.push(layer);
+    layer.querySelectorAll('[data-explain]').forEach((node) => nodes.push(node));
+    nodes.forEach((node) => node.setAttribute('tabindex', shown ? '0' : '-1'));
+  }
 
   function setDetails(shown) {
     detailsShown = shown;
@@ -858,7 +928,9 @@
     scene.querySelectorAll('[data-detail]').forEach((layer) => {
       layer.classList.toggle('is-hidden', !shown);
       layer.setAttribute('aria-hidden', shown ? 'false' : 'true');
+      setExplainTabindex(layer, shown);
     });
+    if (!shown && activeExplainNode) closeExplanation({ restoreFocus: false });
   }
 
   function setView(mode) {
@@ -923,6 +995,27 @@
   });
 
   reduceQuery.addEventListener('change', applyMotionPreference);
+
+  const explainNodes = Array.from(scene.querySelectorAll('[data-explain]'));
+  explainNodes.forEach((node) => {
+    node.setAttribute('aria-controls', 'node-explain');
+    node.setAttribute('aria-expanded', 'false');
+    node.addEventListener('click', () => {
+      if (activeExplainNode === node && !nodeExplain.hidden) closeExplanation();
+      else openExplanation(node);
+    });
+    node.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (activeExplainNode === node && !nodeExplain.hidden) closeExplanation();
+        else openExplanation(node);
+      }
+    });
+  });
+  nodeExplainClose.addEventListener('click', () => closeExplanation());
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeExplanation();
+  });
 
   setDetails(true);
   setView('steady');
