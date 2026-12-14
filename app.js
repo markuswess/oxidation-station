@@ -67,6 +67,7 @@
   const atpDots = document.getElementById('atp-dots');
   const tankFill = document.getElementById('tank-fill');
   const demandPipe = document.getElementById('demand-path');
+  const demandCasing = document.getElementById('demand-casing');
   const demandPulseEl = document.getElementById('demand-pulse');
   const sceneDesc = document.getElementById('scene-desc');
   const bob = document.getElementById('bob');
@@ -361,8 +362,8 @@
     fatInput.setAttribute('aria-valuetext', `${fatStorePct} percent of full fat store`);
     goalDistanceInput.setAttribute('aria-valuetext', `${model.task.goalDistance} kilometres`);
 
-    flows.carb.style.strokeWidth = (1.5 + 2.5 * carb).toFixed(2);
-    flows.fat.style.strokeWidth = (1.5 + 2.5 * (1 - carb)).toFixed(2);
+    flows.carb.style.strokeWidth = (2 + 6 * carb).toFixed(2);
+    flows.fat.style.strokeWidth = (2 + 6 * (1 - carb)).toFixed(2);
 
     const o2Width = (1 + 1.4 * oxygen).toFixed(2);
     const o2Opacity = (0.3 + 0.7 * oxygen).toFixed(2);
@@ -372,6 +373,7 @@
     });
 
     tankFill.setAttribute('width', (70 * derived.energyCharge).toFixed(1));
+    demandCasing.style.strokeWidth = (10 + 14 * derived.pace).toFixed(2);
     demandPipe.style.strokeWidth = (3 + 6 * derived.pace).toFixed(2);
 
     if (sim.status === 'ready') {
@@ -437,6 +439,7 @@
 
     const live = deriveAtSpeed(model, sim.actualSpeed, sim.glycogen, sim.reserve);
     tankFill.setAttribute('width', (70 * live.energyCharge).toFixed(1));
+    demandCasing.style.strokeWidth = (10 + 14 * sim.actualSpeed).toFixed(2);
     demandPipe.style.strokeWidth = (3 + 6 * sim.actualSpeed).toFixed(2);
   }
 
@@ -540,7 +543,8 @@
     const bobY = 6 - 6 * Math.cos(2 * theta);
     bob.setAttribute('transform', `translate(0 ${bobY.toFixed(2)})`);
 
-    const travelled = phase * 2;
+    // Slower than the stride cycle so the markers remain readable.
+    const travelled = phase * 0.6;
     dots.forEach((dot, index) => {
       const position = (travelled + index / ATP_DOTS) % 1;
       const point = atpPath.getPointAtLength(position * atpLength);
@@ -552,11 +556,11 @@
     });
 
     // Illustrative relative rates: carbohydrate flows faster than fat.
-    flows.carb.style.strokeDashoffset = (-(phase * 96)).toFixed(1);
-    flows.fat.style.strokeDashoffset = (-(phase * 32)).toFixed(1);
+    flows.carb.style.strokeDashoffset = (-(phase * 36)).toFixed(1);
+    flows.fat.style.strokeDashoffset = (-(phase * 12)).toFixed(1);
 
     carriers.forEach((dot, index) => {
-      const position = (phase * 2 + index / carriers.length) % 1;
+      const position = (phase * 0.8 + index / carriers.length) % 1;
       dot.setAttribute('cx', (462 + position * 78).toFixed(1));
       dot.setAttribute('cy', '252');
       dot.style.opacity = Math.min(1, position / 0.12, (1 - position) / 0.12).toFixed(2);
@@ -573,7 +577,7 @@
     }
 
     if (demandPulseT < 1) {
-      demandPulseT = Math.min(1, demandPulseT + delta / 700);
+      demandPulseT = Math.min(1, demandPulseT + delta / 1200);
       const u = 1 - demandPulseT;
       const point = demandPipe.getPointAtLength(u * demandLength);
       demandPulseEl.setAttribute('cx', point.x.toFixed(1));

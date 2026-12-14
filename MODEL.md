@@ -171,7 +171,9 @@ fatigue             = clamp(0.5 × anaerobic load
 controlled speed    = target speed × (1 − controller gain × fatigue)
 
 energy charge       = clamp(1 − 0.8 × fatigue, 0.1, 1)
-demand pipe width   = 3 + 6 × actual speed           (illustrative)
+demand casing width = 10 + 14 × actual speed         (illustrative)
+demand flow width   = 3 + 6 × actual speed
+fuel flow width     = 2 + 6 × fuel share
 
 max speed at 100%   ≈ 20 km/h                       (illustrative)
 distance            += actual speed × 20 / 60 × dt

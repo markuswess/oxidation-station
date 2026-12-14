@@ -162,7 +162,8 @@ p { line-height: 1.6; }
 .scene .tank-sub { fill: var(--muted); text-anchor: middle; font-size: 7.5px; }
 .scene .tank-track { fill: #e3ece6; }
 .scene .tank-fill { fill: #2e7d4f; }
-.scene .demand-pipe { fill: none; stroke: #c2603a; stroke-width: 4; stroke-dasharray: 5 6; opacity: .45; }
+.scene .demand-casing { fill: none; stroke: #c2603a; stroke-width: 16; stroke-linecap: round; opacity: .16; }
+.scene .demand-pipe { fill: none; stroke: #c2603a; stroke-width: 4; stroke-dasharray: 5 6; opacity: .55; }
 .scene .demand-label { fill: #a94f2e; text-anchor: middle; font-size: 9px; }
 .scene .demand-pulse { fill: #c2603a; }
 .scene .brain-box { fill: #f7f4fb; stroke: #b7a8cf; stroke-width: 1.5; }
