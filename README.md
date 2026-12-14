@@ -57,10 +57,10 @@ sources. A discrete emission clock runs every time unit: glycolysis and the
 mitochondrion emit labelled ATP packets with the ATP they made during that unit,
 so the packet amounts grow with pace and shift with the fuel mix. Blue markers
 show oxygen entering and water leaving. The pace slider sits with the
-brain/pacing box. Pathway nodes and pipes use distinct
-colours. The simple view, view switch, advanced panel, reference map, and Over
-time view are implemented but hidden for now. The page is an educational toy,
-not a validated physiological model.
+brain/pacing box. Pathway nodes and pipes use distinct colours. The simple
+view, view switch, advanced panel, reference map, and Over time view are
+implemented but hidden for now. The page is an educational toy, not a validated
+physiological model.
 
 ## Development
 
@@ -69,3 +69,19 @@ file, no build system, and no external dependencies. The model structure,
 parameter layers, and planned control modes are specified in `MODEL.md`. Start
 with the smallest understandable interactive example before committing to a
 detailed simulation framework.
+
+## Deployment
+
+The site is published with GitHub Pages:
+
+<https://markuswess.github.io/oxidation-station/>
+
+- Repository: `github.com/markuswess/oxidation-station`
+- Source: `master` branch, repository root
+- Pages setting: **Settings → Pages → Deploy from a branch → `master` → `/ (root)`**
+- No build step: the published files are `index.html`, `styles.css`, and `app.js`
+- Release step: commit and `git push` to `master`; GitHub Pages rebuilds automatically
+- Deployment status: repository **Actions** tab; the build usually finishes in a minute or two
+
+GitHub Pages requires a public repository on the free plan. Asset paths are
+relative, so the page works correctly under the `/oxidation-station/` subpath.
