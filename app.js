@@ -12,8 +12,12 @@
   const MODEL_MINUTES_PER_SECOND = 1;
 
   const scene = document.getElementById('scene');
+  const storyPanel = document.getElementById('story-panel');
   const storyCaption = document.getElementById('story-caption');
   const detailsToggle = document.getElementById('details-toggle');
+  const viewSteadyBtn = document.getElementById('view-steady');
+  const viewTimeBtn = document.getElementById('view-time');
+  const viewNote = document.getElementById('view-note');
   const reducedNote = document.getElementById('reduced-note');
   const pauseBtn = document.getElementById('story-pause');
 
@@ -149,6 +153,7 @@
   };
 
   let detailsShown = false;
+  let viewMode = 'steady';
 
   let frameId = 0;
 
@@ -276,8 +281,8 @@
   function updateModel() {
     model.task.targetSpeed = Number(paceInput.value) / 100;
     model.task.goalDistance = Number(goalDistanceInput.value);
-    model.athlete.glycogen = Number(glycogenInput.value) / 100;
-    model.athlete.fat = Number(fatInput.value) / 100;
+    model.athlete.glycogen = viewMode === 'steady' ? 1 : Number(glycogenInput.value) / 100;
+    model.athlete.fat = viewMode === 'steady' ? 1 : Number(fatInput.value) / 100;
     model.physiology.heartRate = Number(heartRateInput.value);
     model.physiology.strokeVolume = Number(strokeVolumeInput.value);
 
@@ -600,6 +605,20 @@
     });
   }
 
+  function setView(mode) {
+    viewMode = mode;
+    storyPanel.dataset.view = mode;
+    viewSteadyBtn.setAttribute('aria-pressed', String(mode === 'steady'));
+    viewTimeBtn.setAttribute('aria-pressed', String(mode === 'time'));
+    viewNote.textContent = mode === 'steady'
+      ? "Steady state: storage and fatigue are held constant. The runner's ATP demand sets the flux; oxygen and fuel supply meet it within their capacities."
+      : 'Over time: stores deplete, fatigue accumulates, and protective pacing can slow the runner.';
+    if (mode === 'steady' && sim.status !== 'ready') {
+      resetRun();
+    }
+    updateModel();
+  }
+
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function applyMotionPreference() {
@@ -622,6 +641,8 @@
   }
 
   detailsToggle.addEventListener('click', () => setDetails(!detailsShown));
+  viewSteadyBtn.addEventListener('click', () => setView('steady'));
+  viewTimeBtn.addEventListener('click', () => setView('time'));
   pauseBtn.addEventListener('click', () => setPlaying(!state.playing));
   paceInput.addEventListener('input', updateModel);
   goalDistanceInput.addEventListener('input', updateModel);
@@ -646,7 +667,7 @@
   reduceQuery.addEventListener('change', applyMotionPreference);
 
   setDetails(false);
-  updateModel();
+  setView('steady');
   updateRunNote();
   resetRunState();
   updateRunUI();

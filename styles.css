@@ -44,6 +44,14 @@ p { line-height: 1.6; }
 .details-toggle:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
 .details-toggle[aria-pressed="true"] { background: #eef6fb; border-color: #9fc3d8; }
 .story-caption { margin: 12px 2px 0; min-height: 3.4em; }
+.view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.view-switch { display: inline-flex; border: 1px solid #c2ccd2; border-radius: 8px; overflow: hidden; }
+.view-switch button { font: inherit; padding: 6px 12px; border: 0; background: #fff; color: var(--ink); font-size: .9rem; cursor: pointer; }
+.view-switch button + button { border-left: 1px solid #d5dde1; }
+.view-switch button[aria-pressed="true"] { background: #eef6fb; font-weight: 600; }
+.view-switch button:focus-visible { outline: 3px solid #7fb2d8; outline-offset: -3px; }
+.view-note { margin: 0; color: var(--muted); font-size: .84rem; max-width: 760px; }
+.story-panel[data-view="steady"] .time-only { display: none; }
 .story-note { margin: 6px 2px 0; color: var(--muted); font-size: .86rem; }
 .story-model {
   display: flex;

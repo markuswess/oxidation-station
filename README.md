@@ -48,12 +48,14 @@ These connections should not create duplicate databases or imply that personal d
 Early prototype: a dependency-free browser page shows an interactive energy-flow
 map and a static reference map of carbohydrate and fat oxidation. The map starts
 simple; a details toggle reveals glycolysis, beta oxidation, the TCA cycle, the
-electron carriers, and approximate ATP yields. Pace and oxygen-supply sliders
-preview an illustrative carbohydrate/fat mix, oxygen-limited share, and duration
-estimate. A run panel depletes the reserves over time, either holding pace until
-a crash (counterfactual) or slowing protectively (hypothesis). A comparison
-section covers speed, ATP yield, oxygen cost, and the limits of each route. The
-page is an educational toy, not a validated physiological model.
+electron carriers, and approximate ATP yields. A Steady state / Over time switch
+separates the instantaneous flux balance from the depleting-store picture. Pace
+and oxygen-supply sliders preview an illustrative carbohydrate/fat mix,
+oxygen-limited share, and duration estimate. In the over-time view a run panel
+depletes the reserves, either holding pace until a crash (counterfactual) or
+slowing protectively (hypothesis). A comparison section covers speed, ATP yield,
+oxygen cost, and the limits of each route. The page is an educational toy, not a
+validated physiological model.
 
 ## Development
 
