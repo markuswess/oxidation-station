@@ -22,7 +22,7 @@
         <div class="diagram-scroll">
           <svg id="scene" class="scene" viewBox="0 125 1000 400" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Glycolysis adds a little ATP directly to the pool. Oxygen enters and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.</desc>
+            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Glycolysis adds 2 ATP net directly to the pool. Oxygen enters and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8fb0"></path>
@@ -67,7 +67,7 @@
                   <text class="pill-title" x="256" y="192">Glycolysis</text>
                 </g>
                 <circle class="local-atp" cx="304" cy="188" r="3.5"></circle>
-                <text class="local-atp-label" x="312" y="190">a little ATP</text>
+                <text class="local-atp-label" x="312" y="190">2 ATP net</text>
                 <path class="glycolysis-atp" d="M 304 188 C 330 168 380 166 450 166 C 520 166 580 170 620 230 C 636 255 646 268 650 278"></path>
               </g>
 
@@ -103,8 +103,9 @@
 
               <path class="demand-casing" id="demand-casing" d="M 720 332 C 730 360 744 384 760 405"></path>
               <path class="demand-pipe" id="demand-path" d="M 720 332 C 730 360 744 384 760 405"></path>
-              <path class="atp-path" id="atp-path" d="M 600 255 C 620 255 636 268 650 290 L 720 332 C 730 360 744 384 760 405"></path>
+              <path class="atp-path" id="atp-path" d="M 600 255 C 620 255 636 268 650 290"></path>
               <g id="atp-dots"></g>
+              <g id="demand-dots"></g>
               <text class="scene-label" x="620" y="242">ATP</text>
 
               <g id="atp-tank">
@@ -112,10 +113,10 @@
                 <text class="tank-title" x="695" y="295">ATP / ADP</text>
                 <rect class="tank-track" x="660" y="304" width="70" height="10" rx="5"></rect>
                 <rect class="tank-fill" id="tank-fill" x="660" y="304" width="70" height="10" rx="5"></rect>
-                <text class="tank-sub" x="695" y="326">potential</text>
+                <text class="tank-sub" x="695" y="326">energy charge</text>
               </g>
 
-              <text class="demand-label" x="692" y="390">ATP demand</text>
+              <text class="demand-label" x="692" y="390">ATP → ADP + Pi</text>
               <circle class="demand-pulse" id="demand-pulse" cx="760" cy="405" r="4" opacity="0"></circle>
 
               <line class="ground" x1="610" y1="490" x2="960" y2="490"></line>
@@ -159,7 +160,8 @@
             </g>
           </svg>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; glycolysis adds a little ATP directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.</p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; glycolysis adds 2 ATP net directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.</p>
+        <p class="map-note">ATP/ADP energy charge: higher means more free energy. The runner drains it to ADP + Pi; glycolysis and the mitochondrion refill it. The tank is a fast buffer, not a fuel store.</p>
         <div class="view-bar">
           <div class="view-switch" role="group" aria-label="Model view">
             <button type="button" id="view-steady" aria-pressed="true">Steady state</button>

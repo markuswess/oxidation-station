@@ -116,7 +116,7 @@ existing values into the model object; later stages add parameters.
 | glycogen remaining | state | % | 100 | 2 | depletes during a run |
 | anaerobic reserve | state | % | 100 | 4 | finite capacity above the aerobic ceiling |
 | fatigue | derived | 0–1 | — | 4 | combined signal |
-| energy charge | derived | 0–1 | — | 4 | ATP/ADP potential indicator, 1 − 0.8 × fatigue |
+| energy charge | derived | 0–1 | — | 4 | ATP/ADP potential indicator, 1 − 0.3 × speed − 0.4 × anaerobic load |
 | elapsed time | state | min | 0 | 4 | accelerated simulation clock |
 | distance covered | state | km | 0 | 4 | integrates actual speed |
 | time to exhaustion | output | min | — | 1 | static estimate first, dynamic later |
@@ -170,7 +170,7 @@ fatigue             = clamp(0.5 × anaerobic load
 
 controlled speed    = target speed × (1 − controller gain × fatigue)
 
-energy charge       = clamp(1 − 0.8 × fatigue, 0.1, 1)
+energy charge       = clamp(1 − 0.3 × speed − 0.4 × anaerobic load, 0.1, 1)
 demand casing width = 10 + 14 × actual speed         (illustrative)
 demand flow width   = 3 + 6 × actual speed
 fuel flow width     = 2 + 6 × fuel share
@@ -244,6 +244,11 @@ difference is the control law**, so the comparison isolates pacing.
   is an illustrative demand cue, not a measured conductance.
 - A brain/pacing control at the runner sets the demand and is labelled a
   hypothesis.
+- Flow markers move at a constant speed. Demand is conveyed by marker density,
+  parallel lanes, and pipe width, not by marker speed. The runner's cadence
+  still follows pace.
+- The energy charge is demand-driven; the slow reserves are shown separately in
+  the Over time view.
 - The Show details toggle reveals the pathway steps; supply flows and capacities
   remain separate.
 
@@ -314,6 +319,15 @@ The controlled mode carries a visible "hypothesis" badge.
 - fixed, illustrative constants;
 - a reactive feedback controller;
 - fat stores treated as effectively non-limiting.
+
+**Visualization cues:**
+
+- Flow markers move at a constant speed. Demand is shown by marker density,
+  parallel lanes, and pipe width; the runner's cadence still follows pace.
+- The carbohydrate fuel dashes move faster than the fat dashes as a qualitative
+  rate cue.
+- The energy charge is a visual proxy, not a measured ATP/ADP ratio.
+- ATP yields are approximate textbook values.
 
 **Hypothesis:**
 

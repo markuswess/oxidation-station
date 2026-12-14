@@ -5,7 +5,8 @@
   // phase value, so pausing and reduced motion stay simple.
   const BASE_LOOP_MS = 1400;
   const MIN_LOOP_MS = 800;
-  const ATP_DOTS = 7;
+  const ATP_DOTS = 8;
+  const DEMAND_DOTS = 6;
   const O2_DEMAND_MAX = 4; // L/min at 100% pace, illustrative
   const MAX_SPEED_KMH = 20; // speed at 100% pace, illustrative
   const TIME_LIMIT_MIN = 240;
@@ -69,6 +70,7 @@
   const demandPipe = document.getElementById('demand-path');
   const demandCasing = document.getElementById('demand-casing');
   const demandPulseEl = document.getElementById('demand-pulse');
+  const demandDotsHost = document.getElementById('demand-dots');
   const sceneDesc = document.getElementById('scene-desc');
   const bob = document.getElementById('bob');
   const flows = {
@@ -92,6 +94,15 @@
     dot.setAttribute('r', '5');
     atpDots.appendChild(dot);
     dots.push(dot);
+  }
+
+  const demandDots = [];
+  for (let i = 0; i < DEMAND_DOTS; i++) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'atp-dot');
+    dot.setAttribute('r', '4');
+    demandDotsHost.appendChild(dot);
+    demandDots.push(dot);
   }
 
   const atpLength = atpPath.getTotalLength();
@@ -152,6 +163,7 @@
 
   const state = {
     phase: 0,
+    flowPhase: 0,
     playing: false,
     reduced: false,
     lastFrame: 0,
@@ -247,7 +259,7 @@
         0.5 * anaerobicLoad + 0.6 * (1 - glycogen) + 0.4 * (1 - reserve),
       ),
     );
-    const energyCharge = Math.min(1, Math.max(0.1, 1 - 0.8 * fatigue));
+    const energyCharge = Math.min(1, Math.max(0.1, 1 - 0.3 * pace - 0.4 * anaerobicLoad));
     return {
       pace,
       oxygen: o2.capacity,
@@ -520,7 +532,7 @@
     updateRunUI();
   }
 
-  function render(phase) {
+  function render(phase, flowPhase) {
     const theta = phase * Math.PI * 2;
 
     for (const leg of legs) {
@@ -543,10 +555,16 @@
     const bobY = 6 - 6 * Math.cos(2 * theta);
     bob.setAttribute('transform', `translate(0 ${bobY.toFixed(2)})`);
 
-    // Slower than the stride cycle so the markers remain readable.
-    const travelled = phase * 0.6;
+    const speed = sim.status === 'ready' ? model.task.targetSpeed : sim.actualSpeed;
+
+    // Supply stream: constant marker speed, more dots with demand.
+    const activeSupply = Math.min(ATP_DOTS, 2 + Math.round(6 * speed));
     dots.forEach((dot, index) => {
-      const position = (travelled + index / ATP_DOTS) % 1;
+      if (index >= activeSupply) {
+        dot.style.opacity = '0';
+        return;
+      }
+      const position = (flowPhase + index / activeSupply) % 1;
       const point = atpPath.getPointAtLength(position * atpLength);
       dot.setAttribute('cx', point.x.toFixed(1));
       dot.setAttribute('cy', point.y.toFixed(1));
@@ -555,12 +573,35 @@
       dot.style.opacity = Math.min(fadeIn, fadeOut).toFixed(2);
     });
 
-    // Illustrative relative rates: carbohydrate flows faster than fat.
-    flows.carb.style.strokeDashoffset = (-(phase * 36)).toFixed(1);
-    flows.fat.style.strokeDashoffset = (-(phase * 12)).toFixed(1);
+    // Demand stream: constant speed, more parallel lanes as the pipe widens.
+    const lanes = 1 + Math.round(2 * speed);
+    const spread = Math.max(0, (10 + 14 * speed) / 2 - 4.5);
+    demandDots.forEach((dot, index) => {
+      const lane = index % 3;
+      const slot = Math.floor(index / 3);
+      if (lane >= lanes) {
+        dot.style.opacity = '0';
+        return;
+      }
+      const u = (flowPhase + slot * 0.5) % 1;
+      const point = demandPath.getPointAtLength(u * demandLength);
+      const ahead = demandPath.getPointAtLength(Math.min(demandLength, u * demandLength + 1));
+      const dx = ahead.x - point.x;
+      const dy = ahead.y - point.y;
+      const length = Math.hypot(dx, dy) || 1;
+      const offset = lanes === 1 ? 0 : ((lane / (lanes - 1)) - 0.5) * 2 * spread;
+      dot.setAttribute('cx', (point.x + (-dy / length) * offset).toFixed(1));
+      dot.setAttribute('cy', (point.y + (dx / length) * offset).toFixed(1));
+      const fade = Math.min(1, u / 0.12, (1 - u) / 0.12);
+      dot.style.opacity = fade.toFixed(2);
+    });
+
+    // Constant dash speeds; widths carry the mix.
+    flows.carb.style.strokeDashoffset = (-(flowPhase * 24)).toFixed(1);
+    flows.fat.style.strokeDashoffset = (-(flowPhase * 8)).toFixed(1);
 
     carriers.forEach((dot, index) => {
-      const position = (phase * 0.8 + index / carriers.length) % 1;
+      const position = (flowPhase * 0.8 + index / carriers.length) % 1;
       dot.setAttribute('cx', (462 + position * 78).toFixed(1));
       dot.setAttribute('cy', '252');
       dot.style.opacity = Math.min(1, position / 0.12, (1 - position) / 0.12).toFixed(2);
@@ -592,8 +633,9 @@
       || sim.status === 'timeout';
     if (!frozen) {
       state.phase = (state.phase + delta / loopMs()) % 1;
+      state.flowPhase = (state.flowPhase + delta / 2600) % 1;
     }
-    render(state.phase);
+    render(state.phase, state.flowPhase);
     frameId = requestAnimationFrame(frame);
   }
 
@@ -616,10 +658,10 @@
     else stop();
   }
 
-  const SIMPLE_CAPTION = 'Both fuels feed the mitochondrion; glycolysis adds a little ATP directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.';
-  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion; glycolysis also contributes a little ATP directly to the pool. The TCA cycle loads electron carriers, the ATP/ADP pool powers the run, and the brain/pacing control sets demand.';
-  const SIMPLE_DESC = 'Carbohydrate and fat flow into a mitochondrion. Glycolysis adds a little ATP directly to the pool. Oxygen enters and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
-  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. Glycolysis also feeds the ATP/ADP pool directly with a little ATP. The pool supplies a demand set by the brain/pacing control and powers the running stick figure.';
+  const SIMPLE_CAPTION = 'Both fuels feed the mitochondrion; glycolysis adds 2 ATP net directly, and the ATP/ADP pool powers the run. A brain/pacing control sets the demand, and oxygen and fuel supply respond. Show details to uncover the other steps.';
+  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion; glycolysis also contributes 2 ATP net directly to the pool, plus 2 NADH for the mitochondrion. The TCA cycle loads electron carriers, the ATP/ADP pool powers the run, and the brain/pacing control sets demand.';
+  const SIMPLE_DESC = 'Carbohydrate and fat flow into a mitochondrion. Glycolysis adds 2 ATP net directly to the pool. Oxygen enters and water leaves; ATP travels down to a running stick figure; a brain/pacing control sets the demand. Other intermediate pathway steps are hidden.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. Glycolysis also feeds the ATP/ADP pool directly with 2 ATP net per glucose, plus 2 NADH. The pool supplies a demand set by the brain/pacing control and powers the running stick figure.';
 
   function setDetails(shown) {
     detailsShown = shown;
@@ -656,7 +698,7 @@
       stop();
       state.playing = false;
       state.phase = 0.12;
-      render(state.phase);
+      render(state.phase, state.flowPhase);
       pauseBtn.disabled = true;
       pauseBtn.textContent = 'Paused';
       reducedNote.hidden = false;
@@ -702,6 +744,6 @@
   resetRunState();
   updateRunUI();
   syncRunButtons();
-  render(state.phase);
+  render(state.phase, state.flowPhase);
   applyMotionPreference();
 })();
