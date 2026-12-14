@@ -1,7 +1,9 @@
 # Oxidation Station — v1 implementation plan
 
 Status: agreed 2026-12-12. All increments (1, 1b, 2, 3, 4, 5, 6, 7) are
-implemented.
+implemented. Update 2026-12-14: the guided step-through was replaced by a single
+energy-flow map with a "Show details" toggle. The base/detail split reuses the
+scene layers described here.
 
 This plan covers the animated "energy-flow story" that replaces the static-only
 first view. It is an educational illustration, not a quantitative model; see the

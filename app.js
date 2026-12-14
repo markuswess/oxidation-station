@@ -2,7 +2,7 @@
   'use strict';
 
   // Duration of one full animation cycle. All motion is derived from a single
-  // phase value, so pausing, reduced motion, and later stepping stay simple.
+  // phase value, so pausing and reduced motion stay simple.
   const BASE_LOOP_MS = 1400;
   const MIN_LOOP_MS = 800;
   const ATP_DOTS = 7;
@@ -11,72 +11,10 @@
   const TIME_LIMIT_MIN = 240;
   const MODEL_MINUTES_PER_SECOND = 1;
 
-  // The story is data-driven; later increments add steps here and mark scene
-  // layers with data-min-step so they appear from that step onward.
-  const STEPS = [
-    {
-      title: 'The loop',
-      caption: 'Muscles run on ATP, and they spend it within seconds. To keep running, ATP has to be remade continuously from the fuel you eat.',
-      note: 'Simplified for now: the converter is a black box, and the oxygen route appears later.',
-      desc: 'Carbohydrate and fat flow into a converter box that makes ATP. ATP travels to a running stick figure. For now the converter is a black box and oxygen is not shown.',
-    },
-    {
-      title: 'Inside the converter',
-      caption: 'The converter is a mitochondrion, a small structure inside the muscle cell. Most of the ATP used during endurance exercise is made here.',
-      note: 'The drawing is schematic: the folded inner membrane where the machinery sits is left out.',
-      desc: 'Carbohydrate and fat flow into a mitochondrion, which makes ATP. ATP travels to a running stick figure.',
-    },
-    {
-      title: "Oxygen's job",
-      caption: 'Oxygen is the end of the line: it accepts electrons from carrier molecules and becomes water. That keeps the conveyor moving and ATP being made — which is why breathing rises with pace.',
-      note: "Oxygen doesn't burn fuel directly; it takes electrons at the end of a chain.",
-      desc: 'Carbohydrate and fat flow into a mitochondrion. Inside, electron carriers move along a chain toward oxygen, which becomes water. ATP travels to a running stick figure.',
-    },
-    {
-      title: 'Carbohydrate',
-      caption: 'Carbohydrate is broken down in the cytosol, outside the mitochondrion. The product, pyruvate, enters the mitochondrion, where far more ATP can be made. Glycolysis itself makes only a little ATP.',
-      note: 'Glycolysis happens in the cytosol, the fluid around the mitochondrion. It does not need oxygen.',
-      desc: 'Carbohydrate is broken down through glycolysis to pyruvate outside the mitochondrion, making a little ATP. Pyruvate enters the mitochondrion. ATP travels to a running stick figure.',
-    },
-    {
-      title: 'Fat',
-      caption: 'Fat is stored as fatty acids. They are carried into the mitochondrion and chopped into two-carbon pieces, which feed the same machinery as carbohydrate.',
-      note: 'Fat is energy-dense, but it needs more oxygen and responds more slowly to a change in pace than carbohydrate.',
-      desc: 'Fatty acids enter the mitochondrion and are broken into two-carbon pieces through beta oxidation. Both fuels feed the same machinery. ATP travels to a running stick figure.',
-    },
-    {
-      title: 'The shared furnace',
-      caption: 'Both fuels end up in the same cycle, the TCA cycle. It loads electron carriers, which deliver electrons to oxygen and keep ATP being made.',
-      note: 'The TCA cycle is also called the citric acid cycle. The story shows it as a single furnace.',
-      desc: 'Carbohydrate and fat both enter the TCA cycle inside the mitochondrion. The cycle loads electron carriers, which pass electrons to oxygen. ATP travels to a running stick figure.',
-    },
-    {
-      title: 'The mix',
-      caption: 'Which fuel supplies more ATP depends on pace, training, oxygen, and what is available. At higher pace or lower oxygen, carbohydrate supplies a larger share. The bars below show the mix for the current settings.',
-      note: "Illustrative, not a measurement: fat's share falls as pace rises, but absolute fat oxidation peaks at moderate intensity. Training and diet shift the curve.",
-      desc: 'The story ends with both fuels feeding the same mitochondrial machinery. A pace slider below changes the carbohydrate and fat shares, which are illustrative rather than measured.',
-    },
-    {
-      title: 'Speed and yield',
-      caption: 'Carbohydrate can supply ATP quickly; fat is slower to mobilise and oxidise. But one fatty acid yields far more ATP than one glucose. The carbohydrate route is drawn moving faster here.',
-      note: 'Approximate yields for complete oxidation: about 30 ATP per glucose and 106 per 16-carbon fatty acid. Speeds and yields are illustrative.',
-      desc: 'The carbohydrate route is drawn moving faster than the fat route. Approximate ATP yields are shown per molecule. ATP travels to a running stick figure.',
-    },
-    {
-      title: 'How long?',
-      caption: 'Sustainable duration falls steeply as pace rises or oxygen falls. The estimate under the sliders combines a finite anaerobic reserve with glycogen use. Start a run to watch it happen.',
-      note: 'Uncontrolled pacing crashes when a reserve empties — a counterfactual. Protective pacing slows first, so it lasts longer. Both are illustrative.',
-      desc: 'The model estimates how long the current pace can be held and can run the reserves down over time. Uncontrolled pacing stops when a reserve empties; protective pacing slows instead. The estimates are illustrative.',
-    },
-  ];
-
   const scene = document.getElementById('scene');
-  const stepTitle = document.getElementById('story-step');
-  const caption = document.getElementById('story-caption');
-  const note = document.getElementById('story-note');
+  const storyCaption = document.getElementById('story-caption');
+  const detailsToggle = document.getElementById('details-toggle');
   const reducedNote = document.getElementById('reduced-note');
-  const prevBtn = document.getElementById('story-prev');
-  const nextBtn = document.getElementById('story-next');
   const pauseBtn = document.getElementById('story-pause');
 
   const paceInput = document.getElementById('pace');
@@ -204,12 +142,13 @@
   };
 
   const state = {
-    step: 0,
     phase: 0,
     playing: false,
     reduced: false,
     lastFrame: 0,
   };
+
+  let detailsShown = false;
 
   let frameId = 0;
 
@@ -643,28 +582,22 @@
     else stop();
   }
 
-  function setStep(index) {
-    const clamped = Math.max(0, Math.min(STEPS.length - 1, index));
-    state.step = clamped;
-    const step = STEPS[clamped];
+  const SIMPLE_CAPTION = 'Both fuels feed the mitochondrion; oxygen accepts electrons, and ATP powers the run. Show details to uncover the intermediate steps.';
+  const DETAILED_CAPTION = 'Glycolysis and beta oxidation feed the same mitochondrion. The TCA cycle loads electron carriers that pass electrons to oxygen, and ATP powers the run.';
+  const SIMPLE_DESC = 'Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP travels to a running stick figure. Intermediate pathway steps are hidden.';
+  const DETAILED_DESC = 'Carbohydrate is broken down through glycolysis to pyruvate; fatty acids are broken down by beta oxidation. Both feed the TCA cycle, which loads electron carriers that pass electrons to oxygen. ATP travels to a running stick figure.';
 
-    stepTitle.textContent = `${clamped + 1} / ${STEPS.length} · ${step.title}`;
-    caption.textContent = step.caption;
-    note.textContent = step.note || '';
-    note.hidden = !step.note;
-    sceneDesc.textContent = step.desc;
-
-    scene.dataset.step = String(clamped);
-    scene.querySelectorAll('[data-min-step], [data-max-step]').forEach((layer) => {
-      const min = layer.dataset.minStep === undefined ? 0 : Number(layer.dataset.minStep);
-      const max = layer.dataset.maxStep === undefined ? Infinity : Number(layer.dataset.maxStep);
-      const hidden = clamped < min || clamped > max;
-      layer.classList.toggle('is-hidden', hidden);
-      layer.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+  function setDetails(shown) {
+    detailsShown = shown;
+    detailsToggle.setAttribute('aria-pressed', String(shown));
+    detailsToggle.textContent = shown ? 'Hide details' : 'Show details';
+    storyCaption.textContent = shown ? DETAILED_CAPTION : SIMPLE_CAPTION;
+    sceneDesc.textContent = shown ? DETAILED_DESC : SIMPLE_DESC;
+    scene.dataset.details = shown ? 'on' : 'off';
+    scene.querySelectorAll('[data-detail]').forEach((layer) => {
+      layer.classList.toggle('is-hidden', !shown);
+      layer.setAttribute('aria-hidden', shown ? 'false' : 'true');
     });
-
-    prevBtn.disabled = clamped === 0;
-    nextBtn.disabled = clamped === STEPS.length - 1;
   }
 
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -688,8 +621,7 @@
     updateRunNote();
   }
 
-  prevBtn.addEventListener('click', () => setStep(state.step - 1));
-  nextBtn.addEventListener('click', () => setStep(state.step + 1));
+  detailsToggle.addEventListener('click', () => setDetails(!detailsShown));
   pauseBtn.addEventListener('click', () => setPlaying(!state.playing));
   paceInput.addEventListener('input', updateModel);
   goalDistanceInput.addEventListener('input', updateModel);
@@ -706,17 +638,6 @@
   runStartBtn.addEventListener('click', startRun);
   runResetBtn.addEventListener('click', resetRun);
 
-  document.addEventListener('keydown', (event) => {
-    if (event.target.closest('input, textarea, select, button')) return;
-    if (event.key === 'ArrowRight' && !nextBtn.disabled) {
-      setStep(state.step + 1);
-      event.preventDefault();
-    } else if (event.key === 'ArrowLeft' && !prevBtn.disabled) {
-      setStep(state.step - 1);
-      event.preventDefault();
-    }
-  });
-
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
     else if (state.playing) start();
@@ -724,7 +645,7 @@
 
   reduceQuery.addEventListener('change', applyMotionPreference);
 
-  setStep(0);
+  setDetails(false);
   updateModel();
   updateRunNote();
   resetRunState();

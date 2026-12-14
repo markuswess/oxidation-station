@@ -15,6 +15,8 @@
 
 ## Later
 
+- [ ] Add individual click-to-reveal for pathway nodes.
+- [ ] Fold the separate reference map into the details toggle.
 - [ ] Explore a parameterised toy flux model.
 - [ ] Decide whether dynamic pools or constrained steady-state fluxes are useful.
 - [ ] Connect selected concepts to endurance-performance models.

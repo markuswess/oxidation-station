@@ -29,7 +29,20 @@ p { line-height: 1.6; }
 .story-panel { padding: 18px 18px 14px; border: 1px solid #d5dde1; border-radius: 14px; background: white; margin-bottom: 20px; }
 .story-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 10px; }
 .story-head h2 { margin: 0; }
-.story-step { margin: 0; color: var(--muted); font-size: .88rem; letter-spacing: .02em; }
+.details-toggle {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid #c2ccd2;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.details-toggle:hover { background: #f1f4f6; }
+.details-toggle:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
+.details-toggle[aria-pressed="true"] { background: #eef6fb; border-color: #9fc3d8; }
 .story-caption { margin: 12px 2px 0; min-height: 3.4em; }
 .story-note { margin: 6px 2px 0; color: var(--muted); font-size: .86rem; }
 .story-model {
@@ -117,11 +130,10 @@ p { line-height: 1.6; }
 .story-controls .story-link:focus-visible { outline: 3px solid #7fb2d8; outline-offset: 2px; }
 
 .scene { display: block; width: 100%; min-width: 850px; height: auto; }
-.scene [data-min-step], .scene [data-max-step] { transition: opacity .5s ease; }
+.scene [data-detail] { transition: opacity .5s ease; }
 .scene .is-hidden { opacity: 0; }
 .scene .box { stroke: #71818b; stroke-width: 1.5; }
 .scene .fuel-box { fill: var(--orange); }
-.scene .converter-box { fill: var(--purple); }
 .scene .mito-blob { fill: #f4eefb; stroke: #b7a8cf; stroke-width: 2; }
 .scene .mito-title { fill: #62527c; text-anchor: middle; font-size: 12px; font-weight: 650; }
 .scene .carrier-track { stroke: #b7a8cf; stroke-width: 2; stroke-dasharray: 4 5; }
@@ -224,6 +236,6 @@ footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene [data-min-step], .scene [data-max-step] { transition: none; }
+  .scene [data-detail] { transition: none; }
   .mix-carb, .mix-fat, .anaerobic-fill, .sustain-fill { transition: none; }
 }

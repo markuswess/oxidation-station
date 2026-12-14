@@ -11,18 +11,18 @@
     <main>
       <header>
         <h1>How fuel reaches ATP</h1>
-        <p class="intro">Muscles run on ATP, and they remake it continuously from carbohydrate, fat, and oxygen. Start with the simple story, then follow the detail through the full pathway map below it.</p>
+        <p class="intro">Muscles run on ATP, and they remake it continuously from carbohydrate, fat, and oxygen. The map below shows the shared machinery; show details to uncover the intermediate steps.</p>
       </header>
 
       <section class="story-panel" aria-labelledby="story-heading">
         <div class="story-head">
-          <h2 id="story-heading">The energy-flow story</h2>
-          <p class="story-step" id="story-step">The loop</p>
+          <h2 id="story-heading">The energy-flow map</h2>
+          <button type="button" class="details-toggle" id="details-toggle" aria-pressed="false">Show details</button>
         </div>
         <div class="diagram-scroll">
           <svg id="scene" class="scene" viewBox="0 135 1000 240" role="img" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">A runner powered by ATP made from carbohydrate and fat</title>
-            <desc id="scene-desc">Carbohydrate and fat flow into a converter box that makes ATP. ATP travels to a running stick figure. For now the converter is a black box and oxygen is not shown.</desc>
+            <desc id="scene-desc">Carbohydrate and fat flow into a mitochondrion. Oxygen enters and water leaves. ATP travels to a running stick figure. Intermediate pathway steps are hidden.</desc>
             <defs>
               <marker id="o2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f8fb0"></path>
@@ -35,7 +35,7 @@
               </marker>
             </defs>
 
-            <g data-min-step="0">
+            <g>
               <g>
                 <rect class="box fuel-box" x="30" y="150" width="170" height="70" rx="12"></rect>
                 <text class="box-title" x="115" y="181">Carbohydrate</text>
@@ -50,28 +50,23 @@
               <path class="flow" id="flow-carb" d="M 200 185 C 270 185 330 215 400 228"></path>
               <path class="flow" id="flow-fat" d="M 200 285 C 270 285 330 288 400 286"></path>
 
-              <g data-min-step="0" data-max-step="0">
-                <rect class="box converter-box" x="400" y="195" width="200" height="120" rx="16"></rect>
-                <text class="box-title" x="500" y="245">Energy converter</text>
-                <text class="box-sub" x="500" y="267">makes ATP</text>
-              </g>
-
-              <g class="is-hidden" aria-hidden="true" data-min-step="1">
+              <g>
                 <rect class="mito-blob" x="400" y="185" width="200" height="140" rx="48"></rect>
                 <text class="mito-title" x="500" y="207">Mitochondrion</text>
               </g>
 
-              <g class="is-hidden" aria-hidden="true" data-min-step="2">
+              <g class="is-hidden" aria-hidden="true" data-detail="carriers">
                 <line class="carrier-track" x1="460" y1="252" x2="544" y2="252" marker-end="url(#carrier-arrow)"></line>
                 <g id="carrier-dots"></g>
                 <text class="carrier-label" x="502" y="240">electron carriers</text>
-                <path class="o2-flow" d="M 556 158 V 246" marker-end="url(#o2-arrow)"></path>
-                <text class="o2-label" x="556" y="150">O₂</text>
-                <path class="o2-flow" d="M 556 258 V 336" marker-end="url(#o2-arrow)"></path>
-                <text class="o2-label" x="556" y="358">H₂O</text>
               </g>
 
-              <g class="is-hidden" aria-hidden="true" data-min-step="3">
+              <path class="o2-flow" d="M 556 158 V 246" marker-end="url(#o2-arrow)"></path>
+              <text class="o2-label" x="556" y="150">O₂</text>
+              <path class="o2-flow" d="M 556 258 V 336" marker-end="url(#o2-arrow)"></path>
+              <text class="o2-label" x="556" y="358">H₂O</text>
+
+              <g class="is-hidden" aria-hidden="true" data-detail="fuel">
                 <g>
                   <rect class="pathway-pill" x="212" y="172" width="88" height="32" rx="9"></rect>
                   <text class="pill-title" x="256" y="192">Glycolysis</text>
@@ -84,12 +79,12 @@
                 <text class="local-atp-label" x="230" y="225">a little ATP</text>
               </g>
 
-              <g class="is-hidden" aria-hidden="true" data-min-step="4">
+              <g class="is-hidden" aria-hidden="true" data-detail="fat">
                 <rect class="pathway-pill" x="406" y="272" width="110" height="32" rx="9"></rect>
                 <text class="pill-title" x="461" y="293">Beta oxidation</text>
               </g>
 
-              <g class="is-hidden" aria-hidden="true" data-min-step="5">
+              <g class="is-hidden" aria-hidden="true" data-detail="tca">
                 <circle class="tca-loop" cx="440" cy="228" r="15"></circle>
                 <text class="tca-label" x="440" y="231">TCA</text>
                 <path class="merge-arrow" d="M 400 228 H 422" marker-end="url(#merge-arrow)"></path>
@@ -97,7 +92,7 @@
                 <path class="merge-arrow" d="M 453 234 L 460 249" marker-end="url(#merge-arrow)"></path>
               </g>
 
-              <g class="is-hidden" aria-hidden="true" data-min-step="7">
+              <g class="is-hidden" aria-hidden="true" data-detail="yield">
                 <text class="yield-label" x="115" y="240">≈30 ATP per glucose</text>
                 <text class="yield-label" x="115" y="338">≈106 ATP per fatty acid</text>
               </g>
@@ -141,8 +136,7 @@
             </g>
           </svg>
         </div>
-        <p class="story-caption" id="story-caption" aria-live="polite"></p>
-        <p class="story-note" id="story-note"></p>
+        <p class="story-caption" id="story-caption" aria-live="polite">Both fuels feed the mitochondrion; oxygen accepts electrons, and ATP powers the run. Show details to uncover the intermediate steps.</p>
         <div class="story-model">
           <div class="model-sliders">
             <div class="slider-row">
@@ -238,8 +232,6 @@
         <p class="story-note" id="duration-note">Duration is a toy estimate for the target pace from a fixed anaerobic reserve and the current glycogen store. At very high pace it assumes a small anaerobic contribution even with ample oxygen; it ignores heat, hydration, and fatigue perception.</p>
         <p class="story-note" id="reduced-note" hidden>Animation is paused because your system asks for reduced motion.</p>
         <div class="story-controls">
-          <button type="button" id="story-prev">Previous</button>
-          <button type="button" id="story-next">Next</button>
           <a class="story-link" href="#full-map">Full pathway map</a>
           <button type="button" id="story-pause">Pause</button>
         </div>
