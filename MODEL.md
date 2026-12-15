@@ -235,8 +235,9 @@ difference is the control law**, so the comparison isolates pacing.
 ### Views
 
 - **Steady state** (default): full stores, no fatigue or start-up transient.
-  Shows the instantaneous ATP demand, fuel mix, oxygen-limited share, and
-  cardiovascular chain. Stores, duration, and the run are hidden.
+  Shows the instantaneous ATP demand, the carb/fat shares on the fuel pipes, and
+  the cardiovascular chain. Stores, duration, the run, and the redundant bottom
+  fuel-mix/oxygen-limited readouts are hidden.
 - **Over time**: adds glycogen and fat stores, goal distance, the duration
   estimate, and the dynamic run with fatigue and pacing.
 

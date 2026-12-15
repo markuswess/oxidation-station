@@ -73,14 +73,8 @@
   const runFatigueEl = document.getElementById('run-fatigue');
   const runFatiguePct = document.getElementById('run-fatigue-pct');
   const runNoteEl = document.getElementById('run-note');
-  const mixCarb = document.getElementById('mix-carb');
-  const mixFat = document.getElementById('mix-fat');
-  const carbShareEl = document.getElementById('carb-share');
-  const fatShareEl = document.getElementById('fat-share');
   const carbMapPct = document.getElementById('carb-map-pct');
   const fatMapPct = document.getElementById('fat-map-pct');
-  const anaerobicFill = document.getElementById('anaerobic-fill');
-  const anaerobicSummary = document.getElementById('anaerobic-summary');
   const sustainValue = document.getElementById('sustain-value');
   const sustainLimit = document.getElementById('sustain-limit');
   const sustainFill = document.getElementById('sustain-fill');
@@ -379,12 +373,11 @@
     const derived = derive(model);
     model.derived = derived;
 
-    const { pace, carb, oxygenLimited, duration } = derived;
+    const { pace, carb, duration } = derived;
     const phys = derived.physiology;
 
     const carbPct = Math.round(carb * 100);
     const fatPct = 100 - carbPct;
-    const limitedPct = Math.round(oxygenLimited * 100);
     const glycogenPct = Math.round(model.athlete.glycogen * 100);
     const fatStorePct = Math.round(model.athlete.fat * 100);
 
@@ -395,10 +388,6 @@
     heartRateValue.textContent = `${model.physiology.heartRate} bpm`;
     strokeVolumeValue.textContent = `${model.physiology.strokeVolume} mL`;
     physioReadout.textContent = `Cardiac output ${phys.cardiacOutput.toFixed(1)} L/min · O₂ delivery ${phys.o2Delivery.toFixed(1)} L/min · VO₂ ${phys.vo2.toFixed(1)} L/min · supply ${Math.round(phys.supply * 100)}% of demand`;
-    mixCarb.style.width = `${carbPct}%`;
-    mixFat.style.width = `${fatPct}%`;
-    carbShareEl.textContent = `${carbPct}%`;
-    fatShareEl.textContent = `${fatPct}%`;
     carbMapPct.textContent = `${carbPct}% of ATP`;
     fatMapPct.textContent = `${fatPct}% of ATP`;
     setSourceSplit(carb);
@@ -408,8 +397,6 @@
     }
     if (state.reduced) lactate.level = lactateEquilibrium(derived);
     updateLactateUI(derived);
-    anaerobicFill.style.transform = `scaleX(${oxygenLimited.toFixed(2)})`;
-    anaerobicSummary.textContent = `Oxygen-limited ${limitedPct}%`;
 
     sustainValue.textContent = duration.label;
     sustainLimit.textContent = `limited by ${duration.limit}`;

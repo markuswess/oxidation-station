@@ -86,6 +86,7 @@ p { line-height: 1.6; }
 .view-switch button:focus-visible { outline: 3px solid #7fb2d8; outline-offset: -3px; }
 .view-note { margin: 0; color: var(--muted); font-size: .84rem; max-width: 760px; }
 .story-panel[data-view="steady"] .time-only { display: none; }
+.story-panel[data-view="steady"] .story-model { display: none; }
 .focus-details .details-toggle,
 .focus-details .view-bar,
 .focus-details .advanced,
@@ -119,16 +120,6 @@ p { line-height: 1.6; }
 .check-row input { margin-top: 3px; accent-color: #4f8fb0; }
 .physio-readout { margin: 8px 0 0; color: var(--muted); font-size: .82rem; }
 .slider-row input[type="range"]:disabled { opacity: .55; cursor: not-allowed; }
-.fuel-mix { flex: 1 1 300px; }
-.mix-bar { display: flex; height: 12px; border: 1px solid #d5dde1; border-radius: 6px; overflow: hidden; background: #fff; }
-.mix-carb { background: #c2547f; transition: width .25s ease; }
-.mix-fat { background: #c98a3e; transition: width .25s ease; }
-.mix-summary { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
-.mix-key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
-.mix-key-carb { background: #c2547f; }
-.mix-key-fat { background: #c98a3e; }
-.anaerobic-bar { height: 8px; margin-top: 8px; border: 1px solid #d5dde1; border-radius: 4px; overflow: hidden; background: #fff; }
-.anaerobic-fill { display: block; height: 100%; width: 100%; background: #c2603a; transform: scaleX(0); transform-origin: left center; transition: transform .25s ease; }
 .sustain { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .sustain-head { display: flex; align-items: baseline; gap: 8px; }
 .sustain-label { color: var(--muted); font-size: .85rem; }
@@ -341,6 +332,6 @@ footer { margin-top: 28px; color: var(--muted); font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene [data-detail] { transition: none; }
-  .mix-carb, .mix-fat, .anaerobic-fill, .sustain-fill { transition: none; }
+  .sustain-fill { transition: none; }
   .shuttle-flow { animation: none; }
 }
