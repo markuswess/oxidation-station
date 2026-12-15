@@ -246,12 +246,13 @@
   function carbShare(pace) {
     const t = Math.min(1, Math.max(0, (pace - 0.3) / 0.7));
     const smooth = t * t * (3 - 2 * t);
-    return 0.32 + 0.63 * smooth;
+    // Roughly 30% carbohydrate at rest, rising toward about 95% at maximal pace.
+    return 0.30 + 0.65 * smooth;
   }
 
   function loopMs() {
     const speed = sim.status === 'running' ? sim.actualSpeed : model.task.targetSpeed;
-    return BASE_LOOP_MS + (MIN_LOOP_MS - BASE_LOOP_MS) * Math.max(0.05, speed);
+    return BASE_LOOP_MS + (MIN_LOOP_MS - BASE_LOOP_MS) * Math.max(0, speed);
   }
 
   // Oxygen is the aerobic capacity as a fraction of maximal ATP demand. Any
@@ -746,31 +747,43 @@
 
   function render(phase, flowPhase) {
     const theta = phase * Math.PI * 2;
-
-    for (const leg of legs) {
-      const t = theta + leg.offset;
-      const hip = -30 * Math.sin(t);
-      const knee = 14 + 80 * Math.pow(Math.max(0, Math.cos(t)), 2);
-      leg.hip.setAttribute('transform', `rotate(${hip.toFixed(2)} 760 258)`);
-      leg.knee.setAttribute('transform', `rotate(${knee.toFixed(2)} 760 298)`);
-    }
-
-    for (const arm of arms) {
-      const t = theta + arm.offset;
-      const shoulder = 22 * Math.sin(t);
-      const elbow = -(62 + 10 * Math.sin(t + 0.6));
-      arm.shoulder.setAttribute('transform', `rotate(${shoulder.toFixed(2)} 764 204)`);
-      arm.elbow.setAttribute('transform', `rotate(${elbow.toFixed(2)} 764 230)`);
-    }
-
-    // Drop the body as the legs split, so the stance foot stays near the ground.
-    const bobY = 6 - 6 * Math.cos(2 * theta);
-    bob.setAttribute('transform', `translate(0 ${bobY.toFixed(2)})`);
-
     const speed = sim.status === 'ready' ? model.task.targetSpeed : sim.actualSpeed;
 
+    if (speed <= 0) {
+      // Stand still at zero pace instead of freezing in a running pose.
+      legs.forEach((leg) => {
+        leg.hip.setAttribute('transform', 'rotate(0 760 258)');
+        leg.knee.setAttribute('transform', 'rotate(0 760 298)');
+      });
+      arms.forEach((arm) => {
+        arm.shoulder.setAttribute('transform', 'rotate(0 764 204)');
+        arm.elbow.setAttribute('transform', 'rotate(0 764 230)');
+      });
+      bob.setAttribute('transform', 'translate(0 0)');
+    } else {
+      for (const leg of legs) {
+        const t = theta + leg.offset;
+        const hip = -30 * Math.sin(t);
+        const knee = 14 + 80 * Math.pow(Math.max(0, Math.cos(t)), 2);
+        leg.hip.setAttribute('transform', `rotate(${hip.toFixed(2)} 760 258)`);
+        leg.knee.setAttribute('transform', `rotate(${knee.toFixed(2)} 760 298)`);
+      }
+
+      for (const arm of arms) {
+        const t = theta + arm.offset;
+        const shoulder = 22 * Math.sin(t);
+        const elbow = -(62 + 10 * Math.sin(t + 0.6));
+        arm.shoulder.setAttribute('transform', `rotate(${shoulder.toFixed(2)} 764 204)`);
+        arm.elbow.setAttribute('transform', `rotate(${elbow.toFixed(2)} 764 230)`);
+      }
+
+      // Drop the body as the legs split, so the stance foot stays near the ground.
+      const bobY = 6 - 6 * Math.cos(2 * theta);
+      bob.setAttribute('transform', `translate(0 ${bobY.toFixed(2)})`);
+    }
+
     // Demand stream: constant speed, more parallel lanes as the pipe widens.
-    const lanes = 1 + Math.round(2 * speed);
+    const lanes = speed <= 0 ? 0 : 1 + Math.round(2 * speed);
     const spread = Math.max(0, (10 + 14 * speed) / 2 - 4.5);
     demandDots.forEach((dot, index) => {
       const lane = index % 3;
@@ -874,7 +887,10 @@
         stepEmission();
       }
       updatePackets(delta);
-      state.phase = (state.phase + delta / loopMs()) % 1;
+      const strideSpeed = sim.status === 'ready' ? model.task.targetSpeed : sim.actualSpeed;
+      if (strideSpeed > 0) {
+        state.phase = (state.phase + delta / loopMs()) % 1;
+      }
       state.flowPhase = (state.flowPhase + delta / 2600) % 1;
     }
     render(state.phase, state.flowPhase);

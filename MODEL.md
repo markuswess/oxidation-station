@@ -187,8 +187,10 @@ max speed at 100%   ≈ 20 km/h                       (illustrative)
 distance            += actual speed × 20 / 60 × dt
 ```
 
-The carbohydrate share keeps the current smoothstep curve; the oxygen deficit is
-assigned to carbohydrate, as already implemented.
+The carbohydrate share keeps the current smoothstep curve, anchored at roughly
+30% carbohydrate / 70% fat at rest and rising toward about 95% carbohydrate at
+maximal pace. These anchors are illustrative, not measured; the oxygen deficit
+is assigned to carbohydrate, as already implemented.
 
 VO₂ is the oxygen actually taken up (Fick principle); O₂ delivery is the
 convective supply and an upper bound. The supply fraction uses VO₂, not delivery,
