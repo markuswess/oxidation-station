@@ -4,7 +4,9 @@
   // Duration of one full animation cycle. All motion is derived from a single
   // phase value, so pausing and reduced motion stay simple.
   const BASE_LOOP_MS = 1400;
-  const MIN_LOOP_MS = 800;
+  // The stride cycle shortens as pace rises. Easy pace stays close to the old
+  // cadence; fast paces get a noticeably quicker turnover.
+  const MIN_LOOP_MS = 640;
   const DEMAND_DOTS = 6;
   const O2_DOTS = 8;
   const WATER_DOTS = 5;
